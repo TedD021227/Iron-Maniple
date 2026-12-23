@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Iron Maniple</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Iron Maniple">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACe0lEQVR4Xu3cQU7jMABA0YK4yrCFA3G74UCzntPMohJi0ab+DGls9N4WF1LL+Q21koffv15OcMmjaeEaiwOLg045UA465UA56JQD5aBTDpSDTjlQDjrlQDnolAPloFMOlINOOVAOOuVAOeiUA+WgUw6Ug045UA465UA56JQD5aBTDpSDTjlQDjrlQDnolAPloHvqL/k2b3//bP+u9+fXb/tjE5t2Hh4Oebz1zen47AcvkcnnwTUHM11zpNPldMrjVzH/PCgHM5WDVSgHykGnHCgHnXKgHHTKgXLQHbkr+zUXv3WecHNulePcsNLi2NiMOP9okiWyynHe5JqD9a85RvYwR8bsbeQYRsbMQDlYvxzcn3KgHHTKgXLQKQfKQaccKAedcqAcdMqBctApB8pBpxwoB51yoBx0yoFy0CkHV+34HNJV7s74AXa61U85cM1BpxwoB51yoBx0yoFy0CkHykGnHCgHnXKgHHQ7btlf84Wt/Pfn18FX7bR5PW78OAdHfnbnd+djBR8rdMqBctApB8pBpxwoB51yoBx0yoFy0CkHykGnHCgHnXKgHHTKgXLQKQfKQaccrF+OkVs2RsbsbeQYRsbMQDm46mmhuTmfcBdvFJvqXFzlOG9aaXGcTbUONqxynBt8rLD+BSn3pxwoB51yoBx0yoFy0CkHykF3QDnq98p1/Crq+6rj/98Bi4NVHPAc0g83H8R5/3PlENPOw5GLg8n5WMF/K3TKgXLQKQfKQaccKAedcqAcdMqBctApB8pBpxwoB51yoBx0yoFy0CkHykGnHCgHnXKgHHTKgXLQKQfKQaccKAedcqAcdMqBctApB8pBpxwoB90/uV5aK84KSVQAAAAASUVORK5CYII=">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACe0lEQVR4Xu3cQU7jMABA0YK4yrCFA3G74UCzntPMohJi0ab+DGls9N4WF1LL+Q21koffv15OcMmjaeEaiwOLg045UA465UA56JQD5aBTDpSDTjlQDjrlQDnolAPloFMOlINOOVAOOuVAOeiUA+WgUw6Ug045UA465UA56JQD5aBTDpSDTjlQDjrlQDnolAPloHvqL/k2b3//bP+u9+fXb/tjE5t2Hh4Oebz1zen47AcvkcnnwTUHM11zpNPldMrjVzH/PCgHM5WDVSgHykGnHCgHnXKgHHTKgXLQHbkr+zUXv3WecHNulePcsNLi2NiMOP9okiWyynHe5JqD9a85RvYwR8bsbeQYRsbMQDlYvxzcn3KgHHTKgXLQKQfKQaccKAedcqAcdMqBctApB8pBpxwoB51yoBx0yoFy0CkHV+34HNJV7s74AXa61U85cM1BpxwoB51yoBx0yoFy0CkHykGnHCgHnXKgHHQ7btlf84Wt/Pfn18FX7bR5PW78OAdHfnbnd+djBR8rdMqBctApB8pBpxwoB51yoBx0yoFy0CkHykGnHCgHnXKgHHTKgXLQKQfKQaccrF+OkVs2RsbsbeQYRsbMQDm46mmhuTmfcBdvFJvqXFzlOG9aaXGcTbUONqxynBt8rLD+BSn3pxwoB51yoBx0yoFy0CkHykF3QDnq98p1/Crq+6rj/98Bi4NVHPAc0g83H8R5/3PlENPOw5GLg8n5WMF/K3TKgXLQKQfKQaccKAedcqAcdMqBctApB8pBpxwoB51yoBx0yoFy0CkHykGnHCgHnXKgHHTKgXLQKQfKQaccKAedcqAcdMqBctApB8pBpxwoB90/uV5aK84KSVQAAAAASUVORK5CYII=">
+<script>
+(function(){
+const K='iron-maniple-data';
+const read=()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return {}}};
+const write=a=>localStorage.setItem(K,JSON.stringify(a));
+const db={
+doc:p=>({set:async d=>{const a=read();a[p]=d;write(a)},delete:async()=>{const a=read();delete a[p];write(a)},
+onSnapshot:cb=>{setTimeout(()=>{const a=read();cb({exists:p in a,data:()=>a[p]})},0)}}),
+collection:c=>({onSnapshot:cb=>{setTimeout(()=>{const a=read();cb({docs:Object.keys(a).filter(k=>k.startsWith(c+'/')).map(k=>({id:k.slice(c.length+1),data:()=>a[k]}))})},10)}})};
+const downloads={save:async o=>{
+const f=new File([o.data],o.filename,{type:'text/csv'});
+if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){
+try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+const l=document.createElement('a');l.href=URL.createObjectURL(f);l.download=o.filename;document.body.appendChild(l);l.click();l.remove()}};
+window.claude={use:async n=>n==='db'?db:n==='downloads'?downloads:null};
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+})();
+</script>
+<style>
+:root{--bg:#eef0f2;--card:#fff;--ink:#171b20;--mute:#5c6570;--line:#d3d8de;--accent:#a3252f;--on:#fff;--good:#1f7a46;
+--press:#2f6fb0;--pull:#7a4fb5;--legs:#2e8b57;--hinge:#b06a1f;--arms:#b0456f;--delts:#1c8a8a;--cardio:#6b737c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111418;--card:#1b2027;--ink:#e9ecef;--mute:#9aa4af;--line:#323a44;--accent:#e0606a;--on:#14171b;--good:#62c98d}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111418;--card:#1b2027;--ink:#e9ecef;--mute:#9aa4af;--line:#323a44;--accent:#e0606a;--on:#14171b;--good:#62c98d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+main,header{max-width:520px;margin:0 auto;padding:0 16px}
+header{padding-top:14px}
+h1{font:700 30px/1 "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.04em;margin:0}
+h2{font-size:18px;margin:2px 0 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#status{font-size:13px;color:var(--mute);text-align:right}
+#status.bad{color:var(--accent);font-weight:700}
+button,select,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:44px}
+button{cursor:pointer;padding:0 10px}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700}
+.row{display:flex;gap:6px;margin-top:8px}
+.row>*{flex:1;min-width:0}
+.weeks{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:10px}
+.weeks button{padding:0}
+.card{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:12px;margin-top:12px}
+.mv{font-size:13px;color:var(--mute);font-weight:600}
+.card select{width:100%;margin-top:4px;font-weight:700}
+.plan{font:700 26px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;margin-top:10px;font-variant-numeric:tabular-nums}
+.sub{font-size:13px;color:var(--mute)}
+.set{display:grid;grid-template-columns:44px 1fr 1fr;gap:6px;margin-top:6px;align-items:center}
+.set span{font-size:13px;color:var(--mute)}
+.set input{width:100%;min-width:0;padding:0 10px;font-variant-numeric:tabular-nums}
+.lab{font-size:13px;color:var(--mute);margin-top:10px}
+.lab+.row,.lab+.set{margin-top:4px}
+.small{min-height:36px;font-size:14px;margin-top:8px}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:12px}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);font-size:14px}
+td input{width:76px;padding:0 8px}
+footer{height:40px}
+h2{margin-top:12px}
+.bar{display:flex;gap:6px;margin-top:8px}
+.bar button{min-width:52px;font-size:22px}
+.bar #where{flex:1;font-size:17px;font-weight:700}
+.card{padding:0}
+.card .head{display:flex;width:100%;align-items:center;gap:8px;text-align:left;background:none;border:0;padding:10px 12px;min-height:64px}
+.head .txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.name{font-weight:700}
+.tgt{font-size:14px;font-variant-numeric:tabular-nums}
+.tick{font-size:22px;font-weight:700;color:var(--good)}
+.card .body{padding:0 12px 12px;border-top:1px solid var(--line)}
+.did{width:100%;margin-top:10px;border-color:var(--accent);font-weight:700}
+#editor .card{padding:12px}
+[hidden]{display:none!important}
+.daygrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.sess .small{margin-top:0}
+.sess{margin-top:18px}
+.sess>select{width:100%;margin-top:8px}
+button:disabled{opacity:.4}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>Iron Maniple</h1><div id="status" role="status">Loading…</div></div>
+  <div class="row"><button id="tabW" aria-pressed="true">Workout</button><button id="tabS" aria-pressed="false">Structure</button></div>
+  <div id="pickers"><div class="bar"><button id="prev" aria-label="Previous workout">‹</button><button id="where" aria-expanded="false"></button><button id="next" aria-label="Next workout">›</button></div>
+  <div id="pick" hidden><div class="weeks" id="weeks"></div>
+  <div class="daygrid" id="days"></div></div></div>
+</header>
+<main>
+  <div id="structure" hidden>
+    <p class="sub">Changes apply to all 8 weeks. What you already logged still counts toward your maxes, even for movements you remove.</p>
+    <div id="editor"></div>
+    <div class="row"><button id="restore">Restore original structure</button></div>
+    <div id="confirm2" hidden><p>This puts back the original four days. Logs stay.</p>
+      <div class="row"><button id="yes2">Restore it</button><button id="no2">Keep mine</button></div></div>
+  </div>
+  <div id="workout">
+  <h2 id="title"></h2>
+  <div id="cards"></div>
+  <button id="backup" class="did" hidden>Export to Excel</button>
+  <details id="maxBox"><summary>Training maxes</summary>
+    <p class="sub">Current is worked out from your logs. Change a start value to reset where that lift begins.</p>
+    <table><thead><tr><th>Lift</th><th>Start</th><th>Current</th></tr></thead><tbody id="maxes"></tbody></table>
+  </details>
+  <details><summary>How it progresses</summary>
+    <p><b>Lifts:</b> all planned sets and reps at the planned weight or more adds 5 lb (presses 2.5) if RPE is 7 or lower, otherwise the max stays. A miss takes off the same amount. No reps logged, no change.</p>
+    <p><b>Heavy and volume days</b> keep separate maxes. <b>Light and Heavy</b> loading use the same max as Moderate.</p>
+    <p><b>Stair stepper:</b> under the target minutes, level down 1. Over, or on target at RPE 7 or lower, up 1. RPE 9 or 10 holds.</p>
+    <p><b>Week 4</b> is a deload and changes nothing. <b>Week 8:</b> on the single-rep test, the heaviest weight lifted becomes the max.</p>
+    <p><b>RPE:</b> 10 means nothing left, 9 one rep left, 8 two left, 7 three or more. Blank counts as 8.</p>
+  </details>
+  <details><summary>Reset</summary>
+    <div class="row"><button id="reset">Clear all logs</button></div>
+    <div id="confirm" hidden><p>This erases every logged set and lift choice. Start maxes stay.</p>
+      <div class="row"><button id="yes">Erase logs</button><button id="no">Keep them</button></div></div>
+  </details>
+  </div>
+  <footer></footer>
+</main>
+<script>
+const DATA={"lifts":{"Military press":{"type":"max","step":2.5,"start":200.0,"fam":"-"},"Bench press":{"type":"max","step":5.0,"start":300.0,"fam":"-"},"Squat":{"type":"max","step":5.0,"start":400.0,"fam":"-"},"Deadlift":{"type":"max","step":5.0,"start":500.0,"fam":"-"},"DB incline press":{"type":"acc","step":5.0,"start":95.0,"fam":"C"},"Pull-ups":{"type":"acc","step":5.0,"start":0.0,"fam":"B"},"EZ bar curl":{"type":"acc","step":5.0,"start":95.0,"fam":"I"},"EZ French press":{"type":"acc","step":5.0,"start":95.0,"fam":"I"},"DB rear delt raise":{"type":"acc","step":5.0,"start":30.0,"fam":"R"},"DB lateral raise":{"type":"acc","step":5.0,"start":30.0,"fam":"R"},"Cable row":{"type":"acc","step":5.0,"start":215.0,"fam":"C"},"Leg extension":{"type":"acc","step":5.0,"start":210.0,"fam":"I"},"Standing calf raise":{"type":"acc","step":5.0,"start":310.0,"fam":"R"},"Pulldown":{"type":"acc","step":5.0,"start":215.0,"fam":"C"},"Leg curl":{"type":"acc","step":5.0,"start":145.0,"fam":"I"},"Stair stepper":{"type":"cardio","step":1.0,"start":4.0,"fam":"-"},"Push press":{"type":"max","step":2.5,"start":230.0,"fam":"-"},"Close grip bench":{"type":"max","step":5.0,"start":270.0,"fam":"-"},"Front squat":{"type":"max","step":5.0,"start":325.0,"fam":"-"},"Romanian deadlift":{"type":"max","step":5.0,"start":400.0,"fam":"-"},"Power clean":{"type":"max","step":5.0,"start":225.0,"fam":"-"},"Barbell incline press":{"type":"acc","step":5.0,"start":235.0,"fam":"C"},"Machine chest press":{"type":"acc","step":5.0,"start":245.0,"fam":"C"},"Chin-ups":{"type":"acc","step":5.0,"start":0.0,"fam":"B"},"DB curl":{"type":"acc","step":5.0,"start":40.0,"fam":"I"},"Cable curl":{"type":"acc","step":5.0,"start":85.0,"fam":"I"},"Cable pushdown":{"type":"acc","step":5.0,"start":85.0,"fam":"I"},"EZ skullcrusher":{"type":"acc","step":5.0,"start":95.0,"fam":"I"},"Reverse pec deck":{"type":"acc","step":5.0,"start":155.0,"fam":"R"},"Face pull":{"type":"acc","step":5.0,"start":80.0,"fam":"R"},"Cable lateral raise":{"type":"acc","step":5.0,"start":20.0,"fam":"R"},"Machine lateral raise":{"type":"acc","step":5.0,"start":70.0,"fam":"R"},"Barbell row":{"type":"acc","step":5.0,"start":235.0,"fam":"C"},"Chest supported row":{"type":"acc","step":5.0,"start":180.0,"fam":"C"},"Bulgarian split squat":{"type":"acc","step":5.0,"start":55.0,"fam":"C"},"Hack squat":{"type":"acc","step":5.0,"start":240.0,"fam":"C"},"Seated leg curl":{"type":"acc","step":5.0,"start":160.0,"fam":"I"},"Nordic curl":{"type":"acc","step":5.0,"start":0.0,"fam":"N"},"Seated calf raise":{"type":"acc","step":5.0,"start":200.0,"fam":"R"},"Leg press calf raise":{"type":"acc","step":5.0,"start":380.0,"fam":"R"},"Incline walk":{"type":"cardio","step":1.0,"start":10.0,"fam":"-"},"Military press volume":{"type":"max","step":2.5,"start":200.0,"fam":"-"},"Push press volume":{"type":"max","step":2.5,"start":230.0,"fam":"-"},"Bench press volume":{"type":"max","step":5.0,"start":300.0,"fam":"-"},"Close grip bench volume":{"type":"max","step":5.0,"start":270.0,"fam":"-"},"Squat volume":{"type":"max","step":5.0,"start":400.0,"fam":"-"},"Front squat volume":{"type":"max","step":5.0,"start":325.0,"fam":"-"},"Deadlift volume":{"type":"max","step":5.0,"start":500.0,"fam":"-"},"Romanian deadlift volume":{"type":"max","step":5.0,"start":400.0,"fam":"-"},"Power clean volume":{"type":"max","step":5.0,"start":225.0,"fam":"-"},"Exercise bike":{"type":"cardio","step":1.0,"start":8.0,"fam":"-"}},"own":{"Power clean|H":["5x3 70%","5x3 75%","5x2 80%","3x3 60%","5x2 82.5%","4x2 85%","3x1 90%","1x1 105%"],"Power clean|V":["4x3 60%","4x3 65%","4x3 67.5%","2x3 55%","4x3 70%","4x2 72.5%","3x2 75%","2x2 60%"],"Romanian deadlift|H":["4x8 67.5%","4x8 70%","4x6 75%","2x6 60%","4x6 77.5%","4x5 80%","3x5 82.5%","2x5 70%"],"Romanian deadlift|V":["3x8 65%","3x8 67.5%","3x8 70%","2x8 55%","3x6 72.5%","3x6 75%","2x6 75%","2x5 60%"],"Front squat|V":["3x5 65%","3x5 70%","3x5 72.5%","2x3 55%","3x4 75%","3x4 77.5%","2x3 77.5%","2x2 60%"],"Push press|V":["3x5 65%","3x5 70%","3x5 72.5%","2x3 55%","3x4 75%","3x4 77.5%","2x3 77.5%","2x2 60%"],"C":["3x10 65%","3x10 67.5%","3x8 70%","2x8 55%","3x10 67.5%","3x8 72.5%","3x8 75%","2x8 55%"],"I":["3x12 60%","3x12 62.5%","3x10 67.5%","2x10 50%","3x12 62.5%","3x10 70%","3x10 70%","2x10 50%"],"R":["3x15 55%","3x15 57.5%","3x15 60%","2x12 45%","3x15 57.5%","3x15 60%","3x12 62.5%","2x12 45%"],"B":["3x8 65%","3x8 67.5%","3x8 70%","2x6 50%","3x8 70%","3x8 72.5%","3x6 75%","2x5 50%"],"N":["3x5 65%","3x6 65%","3x6 70%","2x4 50%","3x6 70%","3x7 70%","3x8 70%","2x5 50%"]},"moves":{"hvp":{"mv":"Heavy vertical press","opts":["Military press","Push press"],"group":"press","kind":"H","week":["4x5 75%","4x4 80%","4x3 85%","2x5 65%","4x4 82.5%","4x3 87.5%","3x2 92.5%","1x1 105%"]},"vvp":{"mv":"Volume vertical press","opts":["Military press","Push press"],"group":"press","kind":"V","week":["2x10 65%","2x10 67.5%","2x10 70%","2x8 55%","2x8 72.5%","2x8 75%","2x6 75%","2x5 60%"]},"hbp":{"mv":"Heavy horizontal press","opts":["Bench press","Close grip bench"],"group":"press","kind":"H","week":["4x5 75%","4x4 80%","4x3 85%","2x5 65%","4x4 82.5%","4x3 87.5%","3x2 92.5%","1x1 105%"]},"vbp":{"mv":"Volume horizontal press","opts":["Bench press","Close grip bench"],"group":"press","kind":"V","week":["2x10 65%","2x10 67.5%","2x10 70%","2x8 55%","2x8 72.5%","2x8 75%","2x6 75%","2x5 60%"]},"hsq":{"mv":"Heavy squat","opts":["Squat","Front squat"],"group":"legs","kind":"H","week":["4x5 75%","4x4 80%","4x3 85%","2x5 65%","4x4 82.5%","4x3 87.5%","3x2 92.5%","1x1 105%"]},"vsq":{"mv":"Volume squat","opts":["Squat","Front squat"],"group":"legs","kind":"V","week":["2x10 65%","2x10 67.5%","2x10 70%","2x8 55%","2x8 70%","2x8 72.5%","1x6 72.5%","2x3 60%"]},"hh":{"mv":"Heavy hinge","opts":["Deadlift","Romanian deadlift","Power clean"],"group":"hinge","kind":"H","week":["3x5 75%","3x4 80%","3x3 85%","2x4 65%","3x4 82.5%","3x3 87.5%","3x2 92.5%","1x1 105%"]},"vh":{"mv":"Volume hinge","opts":["Deadlift","Romanian deadlift","Power clean"],"group":"hinge","kind":"V","week":["2x8 65%","2x8 67.5%","2x8 70%","1x8 55%","2x6 72.5%","2x6 75%","1x5 75%","2x3 60%"]},"inc":{"mv":"Incline press","opts":["DB incline press","Barbell incline press","Machine chest press"],"group":"press","kind":"A","week":["3x8-10","3x8-10","3x8-10","2x8","3x8-10","3x8-10","3x8-10","2x8"]},"vpull":{"mv":"Vertical pull","opts":["Pull-ups","Chin-ups","Pulldown"],"group":"pull","kind":"A","week":["3x6-10","3x6-10","3x6-10","2x6","3x6-10","3x6-10","3x6-10","2x6"]},"row":{"mv":"Horizontal pull","opts":["Cable row","Barbell row","Chest supported row"],"group":"pull","kind":"A","week":["3x8-12","3x8-12","3x8-12","2x10","3x8-12","3x8-12","3x8-12","2x10"]},"curl":{"mv":"Elbow flexion","opts":["EZ bar curl","DB curl","Cable curl"],"group":"arms","kind":"A","week":["3x10-12","3x10-12","3x10-12","2x10","3x10-12","3x10-12","3x10-12","2x10"]},"ext":{"mv":"Elbow extension","opts":["EZ French press","Cable pushdown","EZ skullcrusher"],"group":"arms","kind":"A","week":["3x10-12","3x10-12","3x10-12","2x10","3x10-12","3x10-12","3x10-12","2x10"]},"rear":{"mv":"Horizontal abduction","opts":["DB rear delt raise","Reverse pec deck","Face pull"],"group":"delts","kind":"A","week":["3x15-20","3x15-20","3x15-20","2x15","3x15-20","3x15-20","3x15-20","2x15"]},"lat":{"mv":"Shoulder abduction","opts":["DB lateral raise","Cable lateral raise","Machine lateral raise"],"group":"delts","kind":"A","week":["3x12-20","3x12-20","3x12-20","2x15","3x12-20","3x12-20","3x12-20","2x15"]},"kext":{"mv":"Knee extension","opts":["Leg extension","Bulgarian split squat","Hack squat"],"group":"legs","kind":"A","week":["3x10-15","3x10-15","3x10-15","2x10","3x10-15","3x10-15","3x10-15","2x10"]},"kflex":{"mv":"Knee flexion","opts":["Leg curl","Seated leg curl","Nordic curl"],"group":"hinge","kind":"A","week":["3x8-12","3x8-12","3x8-12","2x10","3x8-12","3x8-12","3x8-12","2x10"]},"calf":{"mv":"Plantar flexion","opts":["Standing calf raise","Seated calf raise","Leg press calf raise"],"group":"legs","kind":"A","week":["4x8-15","4x8-15","4x8-15","2x10","4x8-15","4x8-15","4x8-15","2x10"]},"cardio":{"mv":"Cardio","opts":["Stair stepper","Incline walk","Exercise bike"],"group":"cardio","kind":"S","week":["10 min","12 min","15 min","10 min","15 min","15 min","15 min","10 min"]}},"days":[[{"id":2,"m":"hvp","def":"Military press"},{"id":3,"m":"vh","def":"Deadlift"},{"id":4,"m":"inc","def":"DB incline press"},{"id":5,"m":"vpull","def":"Pull-ups"},{"id":6,"m":"curl","def":"EZ bar curl"},{"id":7,"m":"ext","def":"EZ French press"},{"id":8,"m":"rear","def":"DB rear delt raise"},{"id":9,"m":"lat","def":"DB lateral raise"}],[{"id":10,"m":"hsq","def":"Squat"},{"id":11,"m":"vvp","def":"Military press"},{"id":12,"m":"row","def":"Cable row"},{"id":13,"m":"kext","def":"Leg extension"},{"id":14,"m":"calf","def":"Standing calf raise"},{"id":15,"m":"cardio","def":"Stair stepper"}],[{"id":16,"m":"hbp","def":"Bench press"},{"id":17,"m":"vsq","def":"Squat"},{"id":18,"m":"inc","def":"DB incline press"},{"id":19,"m":"vpull","def":"Pulldown"},{"id":20,"m":"curl","def":"EZ bar curl"},{"id":21,"m":"ext","def":"EZ French press"},{"id":22,"m":"rear","def":"DB rear delt raise"},{"id":23,"m":"lat","def":"DB lateral raise"}],[{"id":24,"m":"hh","def":"Deadlift"},{"id":25,"m":"vbp","def":"Bench press"},{"id":26,"m":"row","def":"Cable row"},{"id":27,"m":"kflex","def":"Leg curl"},{"id":28,"m":"calf","def":"Standing calf raise"},{"id":29,"m":"cardio","def":"Stair stepper"}]]};
+const BW=['Pull-ups','Chin-ups','Nordic curl'];
+const mround=(x,s)=>Math.round(x/s+1e-9)*s;
+const idOf=(name,slot)=>name+(slot.kind==='V'?' volume':'');
+function scheme(slot,name,load,w){
+  const lift=DATA.lifts[idOf(name,slot)];
+  const key=lift.type==='max'?name+'|'+slot.kind:lift.fam;
+  const mb=(DATA.own[key]||slot.week)[w-1];
+  if(lift.type==='cardio'||!load||load==='Moderate')return mb;
+  const m=mb.match(/^(\d+)x(\d+) ([\d.]+)%$/);const s=+m[1],r=+m[2],p=+m[3]/100;
+  if(s===1&&r===1)return mb;
+  const rn=load==='Light'?Math.min(r+Math.max(1,Math.round(r*0.5)),Math.max(r,20)):Math.max(1,r-Math.max(1,Math.round(r*0.3)));
+  const sn=load==='Light'?Math.max(1,s-1):s+1;
+  return sn+'x'+rn+' '+(mround(p*(30+r)/(30+rn)*1000,25)/10)+'%';
+}
+function parse(base){const m=base.match(/^(\d+)x(\d+) ([\d.]+)%$/);return {sets:+m[1],reps:+m[2],pct:+m[3]/100};}
+/* entry: {lift,load,sets:[{w,r}],rpe,min,level} */
+function plan(slot,w,entry,max){
+  const name=entry&&entry.lift&&slot.opts.includes(entry.lift)?entry.lift:slot.opts[0];
+  const load=(entry&&entry.load)||'';
+  const lift=DATA.lifts[idOf(name,slot)];
+  const base=scheme(slot,name,load,w);
+  if(lift.type==='cardio')return {name,load,lift,base,cardio:true,minutes:parseFloat(base),level:Math.max(1,max+(load==='Light'?-1:load==='Heavy'?2:0))};
+  const p=parse(base);
+  return {name,load,lift,base,sets:p.sets,reps:p.reps,pct:p.pct,weight:mround(max*p.pct,lift.step),bw:BW.includes(name)};
+}
+const num=v=>{if(v===undefined||v===null||String(v).trim()==='')return null;const n=Number(v);return Number.isFinite(n)&&n>=0?n:null;};
+/* weights as they will be counted: a blank box takes the set above it, else the planned weight */
+function filled(sets,planned){let last=planned;return (sets||[]).map(s=>{const t=num(s.w);if(t!==null)last=t;return {w:last,r:num(s.r)};});}
+function advance(p,w,entry,pv){
+  if(!entry)return pv;
+  const rpe=num(entry.rpe);
+  if(p.cardio){
+    if(w===4||w===8)return pv;
+    const adj=p.load==='Light'?-1:p.load==='Heavy'?2:0;
+    const lv=num(entry.level), min=num(entry.min);
+    const bs=lv===null?pv:Math.max(1,lv-adj);
+    const ev=rpe===null?8:rpe;
+    if(min===null)return bs;
+    if(min<p.minutes)return Math.max(1,bs-1);
+    if(ev>=9)return bs;
+    return (min>p.minutes||ev<=7)?bs+1:bs;
+  }
+  const done=filled(entry.sets,p.weight).filter(s=>s.r!==null);
+  const max=p.lift.type==='max';
+  if(!done.length||w===4||(!max&&w===8))return pv;
+  if(w===8&&p.reps===1){const top=Math.max(0,...done.filter(s=>s.r>=1).map(s=>s.w));return top>0?mround(top,p.lift.step):pv;}
+  const hit=done.filter(s=>s.w>=p.weight&&s.r>=p.reps).length;
+  if(hit>=p.sets)return (rpe===null?8:rpe)<=7?pv+p.lift.step:pv;
+  return Math.max(0,pv-p.lift.step);
+}
+const DEFAULTS={};DATA.days.forEach((list,i)=>list.forEach(x=>DEFAULTS[x.id]={...x,day:i+1}));
+const has=e=>!!e&&((e.sets||[]).some(s=>String(s.r??'').trim()!=='')||String(e.min??'').trim()!=='');
+function makeSlot(x,day){const m=DATA.moves[x.m];const def=m.opts.includes(x.def)?x.def:m.opts[0];
+  return {row:x.id,m:x.m,day,mv:m.mv,group:m.group,kind:m.kind,week:m.week,opts:[def,...m.opts.filter(o=>o!==def)]};}
+/* the session as it is now, then anything logged there under a movement since removed */
+function slotsFor(log,days,w,day){
+  const out=(days[day-1]||[]).map(x=>makeSlot(x,day));
+  const live=new Set(days.flat().map(x=>x.id));
+  for(const k in log){const m=k.match(/^w(\d+)-s(\d+)$/);if(!m||+m[1]!==w||live.has(+m[2])||!has(log[k]))continue;
+    const e=log[k],old=DEFAULTS[+m[2]],mk=e.m||(old&&old.m),d=e.day||(old&&old.day);
+    if(d===day&&DATA.moves[mk])out.push(makeSlot({id:+m[2],m:mk,def:e.lift},day));}
+  return out;
+}
+/* runs every workout in order; returns the plan for each week and slot plus final maxes */
+/* includes days since removed that still hold logged work */
+const dayCount=(log,days)=>Math.max(days.length,...Object.values(log).map(e=>e.day||0));
+function run(log,starts,days=DATA.days){
+  const state={};for(const id in DATA.lifts)state[id]=num(starts&&starts[id])??DATA.lifts[id].start;
+  const plans={},before={};
+  for(let w=1;w<=8;w++)for(let day=1;day<=dayCount(log,days);day++)for(const slot of slotsFor(log,days,w,day)){
+    const k='w'+w+'-s'+slot.row,e=log[k];
+    const name=e&&e.lift&&slot.opts.includes(e.lift)?e.lift:slot.opts[0];
+    const id=idOf(name,slot);
+    before[k]=state[id];
+    plans[k]=plan(slot,w,e,state[id]);
+    state[id]=advance(plans[k],w,e,state[id]);
+  }
+  return {plans,state,before};
+}
+const $=id=>document.getElementById(id);
+const el=(tag,attrs={},kids=[])=>{const e=document.createElement(tag);for(const k in attrs){if(k==='text')e.textContent=attrs[k];else e.setAttribute(k,attrs[k]);}e.append(...kids);return e;};
+const copy=o=>JSON.parse(JSON.stringify(o));
+let days=copy(DATA.days),view='workout',shown=null,openKey='',changing='';
+const dayName=d=>days[d-1].slice(0,2).map(x=>DATA.moves[x.m].mv).join(' + ')||'Empty session';
+const KEY='iron-maniple-pending';
+let log={},starts={},week=1,day=1,db=null,loaded=false,picked=false,result=run({},{});
+/* pending: document id -> data not yet confirmed saved (null = delete) */
+let pending={};try{pending=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const stash=()=>{try{localStorage.setItem(KEY,JSON.stringify(pending))}catch(e){}};
+const status=(t,bad)=>{$('status').textContent=t;$('status').className=bad?'bad':'';};
+let busy=false,timer;
+function save(id,data){pending[id]=data;stash();status('Saving…');clearTimeout(timer);timer=setTimeout(flush,600);}
+async function flush(){
+  if(busy)return;
+  if(!db){if(Object.keys(pending).length)status('Not saved online yet',true);return;}
+  busy=true;
+  try{
+    let ids;
+    while((ids=Object.keys(pending)).length){
+      const id=ids[0],data=pending[id];
+      const ref=db.doc(id==='starts'||id==='structure'?'cfg/'+id:'log/'+id);
+      if(data===null)await ref.delete();else await ref.set(data);
+      if(pending[id]===data){delete pending[id];stash();}
+    }
+    status('All saved');
+  }catch(e){status('Not saved. Retrying…',true);clearTimeout(timer);timer=setTimeout(flush,5000);}
+  busy=false;
+}
+addEventListener('online',flush);
+
+/* the workout you are partway through, otherwise the one after the last you logged */
+/* the workout you are partway through, otherwise the one after the last you logged */
+function nextWorkout(){
+  const all=[];for(let w=1;w<=8;w++)for(let d=1;d<=days.length;d++)if(days[d-1].length)all.push([w,d,days[d-1].map(x=>has(log['w'+w+'-s'+x.id]))]);
+  let last=-1;all.forEach((x,i)=>{if(x[2].some(Boolean))last=i;});
+  if(!all.length)return [1,1];
+  const i=last<0?0:all[last][2].every(Boolean)?Math.min(last+1,all.length-1):last;
+  return [all[i][0],all[i][1]];
+}
+function nav(){
+  $('weeks').replaceChildren(...[1,2,3,4,5,6,7,8].map(w=>{const b=el('button',{text:'W'+w,'aria-pressed':w===week});b.onclick=()=>{week=w;picked=true;render()};return b;}));
+  $('days').replaceChildren(...days.map((_,i)=>i+1).map(d=>{const b=el('button',{text:'Day '+d,'aria-pressed':d===day});b.onclick=()=>{day=d;picked=true;render()};return b;}));
+}
+const entryOf=k=>log[k]||(log[k]={});
+function commit(k){const id=+k.split('-s')[1],x=days.flat().find(x=>x.id===id),p=result.plans[k];
+  if(x){Object.assign(log[k],{m:x.m,day:days.findIndex(l=>l.includes(x))+1});if(!log[k].lift&&p)log[k].lift=p.name;}save(k,JSON.parse(JSON.stringify(log[k])));result=run(log,starts,days);refresh();}
+function planText(p){
+  if(p.cardio)return [p.minutes+' min · level '+p.level,''];
+  const lb=p.bw?'BW + '+p.weight+' lb':p.weight+' lb';
+  return [p.sets+' × '+p.reps+' · '+lb,Math.round(p.pct*1000)/10+'% of training max'];
+}
+function card(slot){
+  const k='w'+week+'-s'+slot.row,p=result.plans[k],e=log[k]||{};
+  const c=el('section',{class:'card',style:'--c:var(--'+slot.group+')','data-k':k});
+  const head=el('button',{class:'head','aria-expanded':openKey===k},[el('span',{class:'txt'},[el('span',{class:'mv',text:slot.mv}),el('span',{class:'name',text:p.name}),el('span',{class:'tgt'})]),el('span',{class:'tick'})]);
+  const body=el('div',{class:'body'});body.hidden=openKey!==k;
+  head.onclick=()=>{openKey=openKey===k?'':k;changing='';render();const n=document.querySelector('[data-k="'+k+'"]');if(n)n.scrollIntoView({block:'nearest'});};
+  c.append(head,body);
+  const [a,b]=planText(p);
+  body.append(el('div',{class:'plan',text:a}),el('div',{class:'sub',text:b}));
+  const sel=el('select',{id:k+'-lift','aria-label':slot.mv+' exercise'},slot.opts.map(o=>el('option',{text:o,value:o})));
+  sel.value=p.name;sel.onchange=()=>{entryOf(k).lift=sel.value;commit(k);render();};
+  const loads=el('div',{class:'row',role:'group','aria-label':'Loading style'},['Light','Moderate','Heavy'].map(n=>{
+    const b=el('button',{text:n,'aria-pressed':(p.load||'Moderate')===n});b.onclick=()=>{entryOf(k).load=n;commit(k);render();};return b;}));
+  const chg=el('button',{class:'small','aria-expanded':changing===k,text:'Change lift or load · '+(p.load||'Moderate')});
+  chg.onclick=()=>{changing=changing===k?'':k;render();};
+  const panel=el('div',{},[sel,loads]);panel.hidden=changing!==k;
+  body.append(chg,panel);
+  const did=el('button',{class:'did',text:'Did as planned'});
+  did.onclick=()=>{const x=entryOf(k),q=result.plans[k];
+    if(q.cardio){if(!String(x.min??'').trim())x.min=String(q.minutes);if(!String(x.level??'').trim())x.level=String(q.level);}
+    else{x.sets=x.sets||[];while(x.sets.length<q.sets)x.sets.push({w:'',r:''});const f=filled(x.sets,q.weight);
+      x.sets.forEach((t,i)=>{if(i<q.sets&&num(t.r)===null){t.r=String(q.reps);t.w=String(f[i].w);}});}
+    commit(k);render();};
+  body.append(did);
+  const input=(id,label,value,ph,on)=>{const i=el('input',{id,'aria-label':label,placeholder:ph,inputmode:'decimal',autocomplete:'off'});i.value=value??'';i.oninput=()=>{on(i.value.replace(',','.'));commit(k);};return i;};
+  if(p.cardio){
+    body.append(el('div',{class:'lab',text:'Minutes done and level used'}),el('div',{class:'row'},[
+      input(k+'-min','Minutes',e.min,'minutes',v=>entryOf(k).min=v),
+      input(k+'-level','Level',e.level,'level '+p.level,v=>entryOf(k).level=v)]));
+  }else{
+    body.append(el('div',{class:'set'},[el('span',{text:''}),el('span',{text:p.bw?'Added lb':'Weight (lb)'}),el('span',{text:'Reps'})]));
+    const n=Math.max(p.sets,(e.sets||[]).length);
+    const setAt=i=>{const x=entryOf(k);x.sets=x.sets||[];while(x.sets.length<=i)x.sets.push({w:'',r:''});return x.sets[i];};
+    for(let i=0;i<n;i++){
+      const s=(e.sets||[])[i]||{};
+      body.append(el('div',{class:'set'},[el('span',{text:'Set '+(i+1)}),
+        input(k+'-w'+i,'Set '+(i+1)+' weight',s.w,'',v=>setAt(i).w=v),
+        input(k+'-r'+i,'Set '+(i+1)+' reps',s.r,String(p.reps),v=>setAt(i).r=v)]));
+    }
+    const add=el('button',{class:'small',text:'Add a set'});add.onclick=()=>{setAt(n);commit(k);render();};
+    body.append(add);
+  }
+  body.append(el('div',{class:'lab',text:'RPE of hardest set'}),el('div',{class:'row'},[['≤7',7],['8',8],['9',9],['10',10]].map(([t,v])=>{
+    const on=String(e.rpe??'')===String(v);
+    const b=el('button',{text:t,'aria-pressed':on});b.onclick=()=>{entryOf(k).rpe=on?'':v;commit(k);render();};return b;})));
+  body.append(el('div',{class:'sub result'}));
+  return c;
+}
+/* updates computed text without rebuilding the field being typed in */
+function refresh(){
+  for(const c of $('cards').children){
+    const k=c.dataset.k,p=result.plans[k];
+    const [a,b]=planText(p);c.querySelector('.plan').textContent=a;c.querySelector('.plan').nextSibling.textContent=b;
+    c.querySelector('.tgt').textContent=a;const done=has(log[k]);c.querySelector('.tick').textContent=done?'✓':'';c.classList.toggle('done',done);
+    if(!p.cardio){let last=p.weight;for(let i=0;$(k+'-w'+i);i++){const f=$(k+'-w'+i);const t=num(f.value);f.placeholder=String(last);if(t!==null)last=t;}}
+    const start=result.before[k],after=advance(p,week,log[k],start);
+    const unit=p.cardio?'level ':'';
+    c.querySelector('.result').textContent=has(log[k])?(after===start?'Stays at '+unit+start:(after>start?'Goes up to ':'Goes down to ')+unit+after)+(p.cardio?'':' lb training max'):'';
+  }
+  maxTable();
+}
+function maxTable(){
+  if($('maxes').contains(document.activeElement)){
+    for(const td of $('maxes').querySelectorAll('[data-cur]'))td.textContent=result.state[td.dataset.cur];return;}
+  $('maxes').replaceChildren(...Object.keys(DATA.lifts).map((id,n)=>{
+    const i=el('input',{id:'start'+n,'aria-label':id+' start',inputmode:'decimal'});i.value=starts[id]??DATA.lifts[id].start;
+    i.onchange=()=>{const v=num(i.value);if(v===null)delete starts[id];else starts[id]=v;save('starts',{...starts});result=run(log,starts,days);render();};
+    return el('tr',{},[el('td',{text:id}),el('td',{},[i]),el('td',{text:result.state[id],'data-cur':id})]);
+  }));
+}
+function render(){
+  day=Math.min(day,days.length);
+  result=run(log,starts,days);nav();
+  $('title').textContent=dayName(day);
+  $('where').textContent='Week '+week+' · Day '+day;
+  $('prev').disabled=week===1&&day===1;$('next').disabled=week===8&&day===days.length;
+  if(shown!==week+'-'+day){shown=week+'-'+day;changing='';const x=days[day-1].find(x=>!has(log['w'+week+'-s'+x.id]));openKey=x?'w'+week+'-s'+x.id:'';}
+  $('cards').replaceChildren(...days[day-1].map(x=>card(makeSlot(x,day))));
+  refresh();structure();
+}
+function saveStructure(){save('structure',{json:JSON.stringify(days)});render();}
+const newId=()=>Math.max(29,...days.flat().map(x=>x.id),...Object.keys(log).map(k=>+k.split('-s')[1]||0))+1;
+const fresh=m=>({id:newId(),m,def:DATA.moves[m].opts[0]});
+function choose(id,label,pairs,value,on){const e=el('select',{id,'aria-label':label},pairs.map(([v,t])=>el('option',{value:v,text:t})));e.value=value;e.onchange=()=>on(e.value);return e;}
+const moveList=Object.keys(DATA.moves).map(k=>[k,DATA.moves[k].mv]);
+function structure(){
+  $('editor').replaceChildren(...days.map((list,d)=>{
+    const drop=el('button',{class:'small',text:'Remove day','aria-label':'Remove day '+(d+1)});drop.disabled=days.length===1;
+    drop.onclick=()=>{if(list.length&&drop.textContent==='Remove day'){drop.textContent='Tap again to remove day '+(d+1);return;}days.splice(d,1);saveStructure();};
+    const box=el('section',{class:'sess'},[el('div',{class:'top'},[el('h2',{text:'Day '+(d+1)}),drop])]);
+    list.forEach((x,i)=>{
+      const m=DATA.moves[x.m],tag='d'+d+'i'+i;
+      const btn=(text,label,off,on)=>{const b=el('button',{text,'aria-label':label+' '+m.mv});b.disabled=off;b.onclick=()=>{on();saveStructure();};return b;};
+      const swap=j=>{[list[i],list[j]]=[list[j],list[i]];};
+      box.append(el('div',{class:'card',style:'--c:var(--'+m.group+')'},[
+        el('div',{class:'mv',text:'Movement '+(i+1)}),
+        choose(tag+'m','Movement',moveList,x.m,v=>{list[i]=fresh(v);saveStructure();}),
+        choose(tag+'x','Usual exercise',m.opts.map(o=>[o,o]),x.def,v=>{x.def=v;saveStructure();}),
+        el('div',{class:'row'},[btn('Up','Move up',i===0,()=>swap(i-1)),btn('Down','Move down',i===list.length-1,()=>swap(i+1)),btn('Remove','Remove',false,()=>list.splice(i,1))])]));
+    });
+    box.append(choose('add'+d,'Add a movement to day '+(d+1),[['','Add a movement…'],...moveList],'',v=>{if(v){list.push(fresh(v));saveStructure();}}));
+    return box;
+  }));
+  const more=el('button',{id:'addDay',text:'Add a day'});more.disabled=days.length>=7;more.onclick=()=>{days.push([]);saveStructure();};
+  $('editor').append(el('div',{class:'row'},[more]));
+}
+function show(v){view=v;$('workout').hidden=$('pickers').hidden=v!=='workout';$('structure').hidden=v!=='structure';
+  $('tabW').setAttribute('aria-pressed',v==='workout');$('tabS').setAttribute('aria-pressed',v==='structure');}
+function step(n){let w=week,d=day+n;if(d<1){w--;d=days.length;}if(d>days.length){w++;d=1;}if(w<1||w>8)return;week=w;day=d;picked=true;render();}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('where').onclick=()=>{const o=$('pick').hidden;$('pick').hidden=!o;$('where').setAttribute('aria-expanded',o);};
+$('tabW').onclick=()=>show('workout');$('tabS').onclick=()=>show('structure');
+$('restore').onclick=()=>{$('confirm2').hidden=false;};
+$('no2').onclick=()=>{$('confirm2').hidden=true;};
+$('yes2').onclick=()=>{days=copy(DATA.days);$('confirm2').hidden=true;saveStructure();};
+$('reset').onclick=()=>{$('confirm').hidden=false;};
+$('no').onclick=()=>{$('confirm').hidden=true;};
+$('yes').onclick=()=>{for(const k of Object.keys(log))save(k,null);log={};week=1;day=1;$('confirm').hidden=true;render();};
+
+(async()=>{
+  Object.entries(pending).forEach(([k,v])=>{if(k==='starts')starts={...v};else if(k==='structure')days=JSON.parse(v.json);else if(v)log[k]=v;});
+  render();
+  const c=window.claude;
+  if(c){
+    c.use('downloads').then(d=>{if(!d)return;$('backup').hidden=false;$('backup').onclick=()=>{
+      const rows=[['week','day','movement','exercise','load','set','weight','reps','minutes','level','rpe','planned sets','planned reps','planned weight','planned minutes','planned level']];
+      for(let w=1;w<=8;w++)for(let d=1;d<=dayCount(log,days);d++)for(const s of slotsFor(log,days,w,d)){const k='w'+w+'-s'+s.row,e=log[k];if(!has(e))continue;const p=result.plans[k];
+        if(p.cardio)rows.push([w,s.day,s.mv,p.name,p.load,'','','',e.min??'',e.level??p.level,e.rpe??'','','','',p.minutes,p.level]);
+        else filled(e.sets,p.weight).forEach((x,i)=>{if(x.r!==null)rows.push([w,s.day,s.mv,p.name,p.load,i+1,x.w,x.r,'','',e.rpe??'',p.sets,p.reps,p.weight,'',''])});}
+      rows.push([],['lift','start max','current max']);
+      for(const tr of $('maxes').rows){const c=[...tr.cells].map(c=>{const i=c.querySelector('input');return i?(i.value||i.placeholder):c.textContent.trim();});rows.push(c);}
+      d.save({filename:'iron maniple log '+new Date().toLocaleDateString('en-CA')+'.csv',data:rows.map(r=>r.join(',')).join('\n')}).catch(()=>{});
+    };});
+  }
+  const slow=setTimeout(()=>{if(!loaded)status('Can’t reach saved data. Entries are kept on this phone.',true)},10000);
+  db=c?await c.use('db'):null;
+  if(!db){clearTimeout(slow);status('Saving is off in this view',true);return;}
+  let gotLog=false;
+  db.doc('cfg/structure').onSnapshot(s=>{if('structure' in pending)return;days=s.exists?JSON.parse(s.data().json):copy(DATA.days);
+    if(gotLog&&!typing()){if(!picked)[week,day]=nextWorkout();render();}},()=>{});
+  db.doc('cfg/starts').onSnapshot(s=>{if(!('starts' in pending)){starts=s.exists?{...s.data()}:{};if(gotLog&&!typing())render();}},()=>{});
+  db.collection('log').onSnapshot(snap=>{
+    const next={};snap.docs.forEach(d=>next[d.id]=JSON.parse(JSON.stringify(d.data())));
+    for(const k in pending)if(k!=='starts'&&k!=='structure'){if(pending[k]===null)delete next[k];else next[k]=pending[k];}
+    log=next;gotLog=true;
+    if(!loaded){loaded=true;if(!typing())shown=null;clearTimeout(slow);if(!picked&&!typing())[week,day]=nextWorkout();status(Object.keys(pending).length?'Saving…':'All saved');flush();}
+    if(typing()){result=run(log,starts,days);refresh();}else render();
+  },()=>status('Can’t load saved data. Close and reopen.',true));
+})();
+function typing(){const a=document.activeElement;return a&&a.tagName==='INPUT';}
+</script>
+</body>
+</html>
