@@ -239,6 +239,8 @@ header #menuBtn{margin-top:6px;min-height:44px}
 #season{margin-top:6px}
 #title,h2{font-size:21px;margin-top:4px}
 header #menu{left:16px;right:16px}
+.goals strong{font:700 22px/1.2 var(--cond)}
+.cfood{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}.cfood span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:15px}.cfood small{display:block;font-size:12px;color:var(--mute)}.cfood button{min-width:44px}#cFind{margin-top:8px}
 </style>
 </head>
 <body>
@@ -361,12 +363,22 @@ header #menu{left:16px;right:16px}
   <p class="sub">Each one shows as a + button under Food.</p>
   <div id="mList"></div>
   </details>
-  <details><summary>Food not in the list?</summary>
-    <p class="sub">Enter it per 100 g from the label. Calories are worked out if left blank.</p>
-    <input id="c_n" class="wide" placeholder="Name" aria-label="Name">
-    <div class="fgrid"><label>Protein g<input id="c_p" type="number" inputmode="decimal"></label><label>Carbs g<input id="c_c" type="number" inputmode="decimal"></label><label>Fat g<input id="c_f" type="number" inputmode="decimal"></label><label>Calories<input id="c_k" type="number" inputmode="decimal"></label></div>
-    <button id="cAdd" class="did">Save food</button>
+  
   </details>
+  <details data-k="foods"><summary>Foods</summary>
+    <p class="sub">Values are per gram of food, raw or dry, and are multiplied by the grams you enter.</p>
+    <details id="cBox"><summary><span id="cHead">Add a food</span></summary>
+      <input id="c_n" class="wide" placeholder="Name" aria-label="Name">
+      <label class="lab" for="c_g">These values are for this many grams</label>
+      <input id="c_g" class="wide" type="number" inputmode="decimal" value="1">
+      <div class="sub">Keep 1 to enter per gram. Or type a label’s serving size and copy its numbers. Leave calories blank to work them out.</div>
+      <div class="fgrid"><label>Protein g<input id="c_p" type="number" inputmode="decimal"></label><label>Carbs g<input id="c_c" type="number" inputmode="decimal"></label><label>Fat g<input id="c_f" type="number" inputmode="decimal"></label><label>Calories<input id="c_k" type="number" inputmode="decimal"></label></div>
+      <div class="row"><button id="cAdd">Save food</button><button id="cCancel">Cancel</button></div>
+    </details>
+    <p class="sub" id="cNote" role="status"></p>
+    <input id="cFind" class="wide" type="search" placeholder="Search foods" aria-label="Search foods">
+    <div id="cList"></div>
+    <button id="cBack" class="link" hidden></button>
   </details>
   <details data-k="goal"><summary>Goal</summary>
     <div id="fGoals" class="goals" role="group" aria-label="Goal"></div>
@@ -417,8 +429,8 @@ header #menu{left:16px;right:16px}
     <p>These are estimates. Your weigh-ins are the check on them. Your own numbers for today are under Nutrition › Activity.</p>
   </details>
   <details data-k="g-goal"><summary>Goals and macros</summary>
-    <table class="gt"><tr><th>Goal</th><th>Protein per lb</th><th>Fat per lb</th><th>Fastest pace per week</th></tr><tr><td>Lose</td><td>1 g</td><td>0.35 g</td><td>1% of bodyweight</td></tr><tr><td>Maintain</td><td>0.8 g</td><td>0.35 g</td><td>None</td></tr><tr><td>Gain</td><td>0.8 g</td><td>0.4 g</td><td>0.5% of bodyweight</td></tr></table>
-    <ul class="how"><li>Carbs get the calories left after protein and fat</li><li>The target never goes below 1,500 for men or 1,200 for women</li><li>Reaching your goal weight switches calories to maintain</li><li>A number you type under Goal replaces the calculated one, so it stops following activity</li></ul>
+    <table class="gt"><tr><th>Goal</th><th>Protein</th><th>Fat</th><th>Fastest pace per week</th></tr><tr><td>Lose</td><td>2.7 g per kg of lean mass</td><td>25% of calories</td><td>1% of bodyweight</td></tr><tr><td>Maintain</td><td>1.6 g per kg of bodyweight</td><td>25% of calories</td><td>None</td></tr><tr><td>Gain</td><td>1.6 g per kg of bodyweight</td><td>25% of calories</td><td>0.5% of bodyweight</td></tr></table>
+    <ul class="how"><li>Carbs get the calories left after protein and fat</li><li>Lose protein is the middle of the 2.3 to 3.1 range in Helms and others, 2014</li><li>Maintain and Gain protein is where muscle gains level off in Morton and others, 2018. Up to 2.2 g per kg is also reasonable</li><li>Lean mass is estimated from your height, weight, age and sex with the Deurenberg formula. It can read low for muscular people</li><li>Fat sits inside published ranges for lifters</li><li>The target never goes below 1,500 for men or 1,200 for women</li><li>Reaching your goal weight switches calories to maintain</li><li>A number you type under Goal replaces the calculated one, so it stops following activity</li></ul>
   </details>
   <details data-k="g-act"><summary>Workout calories on a day</summary>
     <ul class="how"><li><b>From log</b> counts the sets you logged on that date</li><li><b>W1-D2 and so on</b> counts that workout: your entries if logged, the plan if not</li><li><b>Rest day</b> counts no training</li></ul>
@@ -832,9 +844,9 @@ const $=id=>document.getElementById(id);
 // per 100 g raw or dry: calories, protein, carbs, fat (typical USDA values)
 const FOODS={"Ground beef 93/7, raw":[152,20.9,0,7],"Ground beef 90/10, raw":[176,20,0,10],"Chicken breast, raw":[120,22.5,0,2.6],"Chicken thigh, raw":[121,19.7,0,4.1],"Ground turkey 93/7, raw":[150,19,0,8],"Sirloin steak, raw":[143,22,0,5.6],"Salmon, raw":[208,20.4,0,13.4],"Tilapia, raw":[96,20,0,1.7],"Eggs, whole raw":[143,12.6,0.7,9.5],"Egg whites, raw":[52,11,0.7,0.2],"Fage 0% yogurt":[54,10.3,3,0],"Cottage cheese 2%":[84,11,4.3,2.3],"Whey protein powder":[390,78,9,5],"Brown rice, dry":[367,7.5,76,2.7],"White rice, dry":[365,7.1,80,0.7],"Oats, dry":[379,13.2,68,6.5],"Pasta, dry":[371,13,75,1.5],"Potato, raw":[77,2,17.5,0.1],"Sweet potato, raw":[86,1.6,20,0.1],"Bread, whole wheat":[252,12.4,43,3.5],"Frozen mixed vegetables":[65,3.3,13.5,0.5],"Broccoli, raw":[34,2.8,6.6,0.4],"Spinach, raw":[23,2.9,3.6,0.4],"Banana":[89,1.1,23,0.3],"Apple":[52,0.3,14,0.2],"Blueberries":[57,0.7,14.5,0.3],"Olive oil":[884,0,0,100],"Butter":[717,0.9,0.1,81],"Peanut butter":[588,25,20,50],"Almonds":[579,21,22,50],"Avocado":[160,2,8.5,14.7],"Whole milk":[61,3.2,4.8,3.3]};
 const BASE=[["Eggs, whole raw",200],["Fage 0% yogurt",170],["Brown rice, dry",200],["Frozen mixed vegetables",170],["Olive oil",27]];
-const DEF={lb:'',sex:'m',ft:'',in:'',age:'',goal:'lose',lose:'1',gain:'0.5',goalw:'',adj:'0',gk:'',gp:'',gc:'',gf:'',meals:null,custom:{},weighs:{}};
+const DEF={lb:'',sex:'m',ft:'',in:'',age:'',goal:'lose',lose:'1',gain:'0.5',goalw:'',adj:'0',gk:'',gp:'',gc:'',gf:'',meals:null,custom:{},gone:[],weighs:{}};
 // per goal: protein and fat in g per lb, and the fastest sensible pace as a share of bodyweight per week
-const GOALS={lose:{name:'Lose',sign:-1,pro:1,fat:.35,max:.01},keep:{name:'Maintain',sign:0,pro:.8,fat:.35,max:0},gain:{name:'Gain',sign:1,pro:.8,fat:.4,max:.005}};
+const GOALS={lose:{name:'Lose',sign:-1,max:.01},keep:{name:'Maintain',sign:0,max:0},gain:{name:'Gain',sign:1,max:.005}};
 const goalKey=()=>GOALS[cfg.goal]?cfg.goal:'lose';
 const goalOf=()=>GOALS[goalKey()];
 const reached=k=>{const g=GOALS[k],w=n(cfg.goalw),lb=n(cfg.lb);return !!(g.sign&&w&&lb&&(w-lb)*g.sign<=0);};
@@ -843,7 +855,7 @@ const perWeek=()=>paceFor(goalKey());
 const meals=()=>cfg.meals||{'Beef day':[...BASE,['Ground beef 93/7, raw',454]],'Chicken day':[...BASE,['Chicken breast, raw',454]]};
 const day=d=>d.toLocaleDateString('en-CA');
 let cfg={...DEF},days={},cur=day(new Date()),meta={},db=null,timers={},ready=false;
-const all=()=>({...FOODS,...cfg.custom});
+const all=()=>Object.fromEntries(Object.entries({...FOODS,...cfg.custom}).filter(([k])=>!(cfg.gone||[]).includes(k)));
 const n=v=>parseFloat(v)||0;
 function save(id,data){clearTimeout(timers[id]);$('status').textContent='Saving…';
   timers[id]=setTimeout(async()=>{delete timers[id];try{await db.doc('cfg/'+id).set(data);$('status').textContent='All saved';}catch(e){$('status').textContent='Food not saved. Try again.';}},300);}
@@ -888,12 +900,13 @@ function targetNow(auto,k=goalKey()){const lb=n(cfg.lb),h=n(cfg.ft)*12+n(cfg.in)
   if(!lb||!h||!age)return own.some(v=>v!==null)?own:null;
   const bmr=10*lb*0.45359+6.25*h*2.54-5*age+(cfg.sex==='f'?-161:5);
   const b=burn(cur);const cal=own[0]??Math.round(Math.max(floorCal(),bmr*1.2+b.steps+b.train+paceFor(k)*500+(k===goalKey()?n(cfg.adj):0))/10)*10;
-  const p=own[1]??Math.round(lb*G.pro),f=own[3]??Math.round(lb*G.fat);
+  const kg=lb*0.45359237,fat=Math.min(60,Math.max(5,1.2*703*lb/(h*h)+0.23*age-(cfg.sex==='f'?0:10.8)-5.4))/100;
+  const p=own[1]??Math.round(k==='lose'?2.7*kg*(1-fat):1.6*kg),f=own[3]??Math.round(cal*.25/9);
   return [cal,p,own[2]??Math.max(0,Math.round((cal-p*4-f*9)/4)),f];}
 function drawGoals(){$('fGoals').replaceChildren(...Object.entries(GOALS).map(([k,G])=>{const t=target(true,k),b=document.createElement('button');
-    const a=document.createElement('b');a.textContent=G.name;const d=document.createElement('span');const gap=Math.round(paceFor(k)*500);d.textContent=!G.sign?'Eat what you burn':reached(k)?'Goal weight reached':(gap>0?'+':'−')+Math.abs(gap).toLocaleString()+' a day';
-    b.append(a,d);b.setAttribute('aria-pressed',k===goalKey());
-    b.onclick=()=>{cfg.goal=k;cfg.adj='0';cfg.gk=cfg.gp=cfg.gc=cfg.gf='';saveCfg();fields();draw();};return b;}));
+    const a=document.createElement('b');a.textContent=G.name;const c=document.createElement('strong'),mine=k===goalKey()?target(false,k):t;c.textContent=mine&&mine[0]!==null?mine[0].toLocaleString()+' cal':'– cal';const d=document.createElement('span');const gap=Math.round(paceFor(k)*500);d.textContent=!G.sign?'what you burn':reached(k)?'Goal weight reached':(gap>0?'+':'−')+Math.abs(gap).toLocaleString()+' a day';
+    b.append(a,c,d);b.setAttribute('aria-pressed',k===goalKey());
+    b.onclick=()=>{if(G.sign&&reached(k))cfg.goalw='';cfg.goal=k;cfg.adj='0';cfg.gk=cfg.gp=cfg.gc=cfg.gf='';saveCfg();fields();draw();};return b;}));
   const k=goalKey(),G=GOALS[k],lb=n(cfg.lb),want=Math.abs(n(cfg[k])),pace=Math.abs(perWeek()),gw=n(cfg.goalw);
   $('fRate').hidden=!G.sign;$('fRateText').textContent=(G.sign<0?'Lose':'Gain')+', lb per week';
   const notes=[];
@@ -916,7 +929,8 @@ function drawTotals(){syncToday();drawBurn();const t=totals(),g=target();
     const box=el('div','mac'+(i?'':' kcal')+(left!==null&&left<0?' over':''));
     const top=el('div','mtop');top.append(el('span','mname',name),el('b','',left===null?eaten+unit:Math.abs(left).toLocaleString()+unit+(left<0?' over':' left')));
     const bar=el('div','mbar'),fill=el('i');fill.style.width=(goal?Math.min(100,eaten/goal*100):0)+'%';bar.append(fill);
-    box.append(top,bar,el('div','msub',eaten.toLocaleString()+' of '+(goal===null?'–':goal.toLocaleString())+unit));return box;}));
+    const share=i&&g&&g[0]&&goal!==null?' · '+Math.round(goal*(i===3?9:4)/g[0]*100)+'% of calories':'';
+    box.append(top,bar,el('div','msub',eaten.toLocaleString()+' of '+(goal===null?'–':goal.toLocaleString())+unit+share));return box;}));
   drawGoals();
   const b=burn(cur);trainOptions();
   if(target(true))asOf(cur,()=>{const used=dayBurn(),aim=target(true)[0],gap=Math.round(paceFor(goalKey())*500),tweak=n(cfg.adj),sign=v=>(v<0?' − ':' + ')+Math.abs(v).toLocaleString();
@@ -942,7 +956,7 @@ function trend(){const w=Object.entries(cfg.weighs).sort().slice(-28);$('fApply'
 function fields(){$('s_pace').value=cfg[goalKey()]??'';$('s_goalw').value=cfg.goalw;for(const k of ['lb','sex','ft','in','age','gk','gp','gc','gf'])$('s_'+k).value=cfg[k];}
 function draw(){const t=day(new Date());$('fToday').textContent=cur===t?'Today':new Date(cur+'T12:00').toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
   $('fNext').disabled=cur>=t;$('fSteps').value=(meta[cur]||{}).steps??'';trainOptions();drawTotals();drawList();trend();}
-function add(name,g){const m=all()[name];(days[cur]=days[cur]||[]).push({n:name,g,m});}
+function add(name,g){const m=all()[name];if(!m)return;(days[cur]=days[cur]||[]).push({n:name,g,m});}
 const shift=k=>{const d=new Date(cur+'T12:00');d.setDate(d.getDate()+k);cur=day(d);draw();};
 $('fPrev').onclick=()=>shift(-1);$('fNext').onclick=()=>shift(1);$('fToday').onclick=()=>{cur=day(new Date());draw();};
 $('fSteps').oninput=e=>{meta[cur]={...meta[cur],steps:e.target.value};drawTotals();saveDay();};
@@ -1004,13 +1018,36 @@ function drawDraft(){$('mHead').textContent=editing?'Edit meal':'New meal';
     const u=document.createElement('span');u.textContent='g';const d=document.createElement('button');d.textContent='✕';d.setAttribute('aria-label','Remove '+x[0]);d.onclick=()=>{draft.splice(i,1);drawDraft();};r.append(t,inp,u,d);return r;}));
   $('mTot').textContent=draft.length?'Meal total: '+macros(draft):'No ingredients yet.';}
 const resetDraft=()=>{draft=[];editing=null;$('m_n').value='';$('mG').value='';drawDraft();};
-function drawMeals(){const m=meals();
+let editFood=null;
+const gramOf=v=>+(v/100).toFixed(4);
+const perGram=v=>{const [c,p,cb,f]=v.map(x=>+(x/100).toFixed(3));return c+' cal · P '+p+' · C '+cb+' · F '+f+' per g';};
+const usedIn=name=>Object.entries(meals()).filter(([,v])=>v.some(x=>x[0]===name)).map(([k])=>k);
+function foodForm(name){editFood=name;const v=name?all()[name].map(gramOf):['','','',''];$('c_g').value=1;
+  $('c_n').value=name||'';$('c_k').value=v[0];$('c_p').value=v[1];$('c_c').value=v[2];$('c_f').value=v[3];
+  $('cHead').textContent=name?'Edit '+name:'Add a food';}
+function dropFood(name){const c={...cfg.custom};delete c[name];cfg.custom=c;if(name in FOODS)cfg.gone=[...new Set([...(cfg.gone||[]),name])];}
+function foodsChanged(note){saveCfg();options();drawMeals();$('cNote').textContent=note;}
+function drawFoods(){const q=$('cFind').value.trim().toLowerCase(),list=all(),names=Object.keys(list).filter(k=>k.toLowerCase().includes(q)).sort((a,b)=>a.localeCompare(b));
+  $('cList').replaceChildren(...names.map(name=>{const r=document.createElement('div');r.className='cfood';
+    const t=document.createElement('span');t.textContent=name;const m=document.createElement('small');m.textContent=perGram(list[name]);t.append(m);
+    const e=document.createElement('button');e.textContent='Edit';e.setAttribute('aria-label','Edit '+name);
+    e.onclick=()=>{foodForm(name);$('cNote').textContent='';$('cBox').open=true;$('cBox').scrollIntoView();};
+    const d=document.createElement('button');d.textContent='✕';d.setAttribute('aria-label','Delete food '+name);
+    d.onclick=()=>{const used=usedIn(name);if(used.length){$('cNote').textContent=name+' is in '+used.join(' and ')+'. Remove or edit that meal first.';$('cNote').scrollIntoView({block:'nearest'});return;}
+      dropFood(name);draft=draft.filter(x=>x[0]!==name);if(editFood===name)foodForm(null);foodsChanged(name+' removed. Days you already logged keep it.');};
+    r.append(t,e,d);return r;}));
+  if(!names.length){const p=document.createElement('p');p.className='sub';p.textContent='No foods match.';$('cList').append(p);}
+  const gone=(cfg.gone||[]).filter(k=>k in FOODS).length;$('cBack').hidden=!gone;$('cBack').textContent='Restore '+gone+' removed built-in food'+(gone>1?'s':'');}
+$('cFind').oninput=drawFoods;
+$('cBack').onclick=()=>{cfg.gone=[];foodsChanged('Built-in foods restored.');};
+$('cCancel').onclick=()=>{foodForm(null);$('cBox').open=false;};
+function drawMeals(){drawFoods();const m=meals();
   $('fMeals').replaceChildren(...Object.keys(m).map(name=>{const b=document.createElement('button');b.textContent='+ '+name;
     b.onclick=()=>{m[name].forEach(([f,g])=>{if(all()[f])add(f,g);});saveDay();draw();};return b;}));
   $('mList').replaceChildren(...Object.keys(m).map(name=>{const card=document.createElement('details');card.className='mealcard';card.open=openMeals.has(name);card.ontoggle=()=>card.open?openMeals.add(name):openMeals.delete(name);
     const t=document.createElement('summary');t.textContent=name;const list=document.createElement('p');list.className='sub';list.textContent=m[name].map(([f,g])=>g+' g '+f).join(', ');
     const tot=document.createElement('p');tot.className='sub';tot.textContent=macros(m[name]);
-    const row=document.createElement('div');row.className='row';const e=document.createElement('button');e.textContent='Edit';const d=document.createElement('button');d.textContent='Delete';
+    const row=document.createElement('div');row.className='row';const e=document.createElement('button');e.textContent='Edit';const d=document.createElement('button');d.textContent='Remove';
     e.onclick=()=>{editing=name;draft=m[name].map(x=>[...x]);$('m_n').value=name;drawDraft();$('mBox').open=true;$('mBox').scrollIntoView();};
     d.onclick=()=>{const c={...meals()};delete c[name];cfg.meals=c;saveCfg();if(editing===name)resetDraft();drawMeals();};
     row.append(e,d);card.append(t,list,tot,row);return card;}));
@@ -1025,8 +1062,14 @@ $('fWadd').onclick=()=>{const w=n($('fW').value);if(w<=0)return;cfg.weighs[day(n
 $('s_pace').oninput=e=>{cfg[goalKey()]=e.target.value;cfg.adj='0';drawTotals();trend();saveCfg();};
 $('s_goalw').oninput=e=>{cfg.goalw=e.target.value;drawTotals();saveCfg();};
 $('fAuto').onclick=()=>{cfg.gk=cfg.gp=cfg.gc=cfg.gf='';cfg.adj='0';saveCfg();fields();draw();};
-$('cAdd').onclick=()=>{const name=$('c_n').value.trim();if(!name)return;const [p,c,f]=['c_p','c_c','c_f'].map(i=>n($(i).value));
-  cfg.custom[name]=[n($('c_k').value)||Math.round(p*4+c*4+f*9),p,c,f];['c_n','c_p','c_c','c_f','c_k'].forEach(i=>$(i).value='');saveCfg();options();$('fSel').value=name;};
+$('cAdd').onclick=()=>{const name=$('c_n').value.trim();if(!name){$('c_n').focus();return;}const [p,c,f]=['c_p','c_c','c_f'].map(i=>n($(i).value));
+  const old=editFood,size=n($('c_g').value);if(size<=0){$('c_g').focus();return;}
+  const val=[n($('c_k').value)||p*4+c*4+f*9,p,c,f].map(x=>+(x*100/size).toFixed(2));
+  if(name!==old&&name in all()){$('cNote').textContent=name+' is already in the list. Edit that one instead.';return;}
+  if(old&&old!==name){if(usedIn(old).length){const m={};for(const [k,v] of Object.entries(meals()))m[k]=v.map(x=>x[0]===old?[name,x[1]]:x);cfg.meals=m;}
+    draft=draft.map(x=>x[0]===old?[name,x[1]]:x);dropFood(old);}
+  cfg.custom={...cfg.custom,[name]:val};cfg.gone=(cfg.gone||[]).filter(k=>k!==name);
+  foodForm(null);$('cBox').open=false;$('cFind').value='';foodsChanged(name+(old?' updated.':' added.'));};
 /* a new cycle clears the workout log, so keep what each past day burned in training */
 window.keepTraining=()=>{if(!ready)return;const was=cur,dates=new Set([...Object.keys(days),...Object.values(log).map(e=>e.date).filter(Boolean)]);
   for(const d of dates){cur=d;const b=burn(d);if(b.train){meta[d]={...meta[d],done:{train:b.train,label:b.label}};delete meta[d].train;days[d]=days[d]||[];saveDay(d);}}cur=was;};
