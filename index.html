@@ -52,6 +52,7 @@ button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);
 .weeks button{padding:0}
 .card{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:12px;margin-top:12px}
 .mv{font-size:13px;color:var(--mute);font-weight:600}
+.mv:empty{display:none}
 .card select{width:100%;margin-top:4px;font-weight:700}
 .plan{font:700 26px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;margin-top:10px;font-variant-numeric:tabular-nums}
 .sub{font-size:13px;color:var(--mute)}
@@ -176,6 +177,7 @@ details details{padding:8px 10px}
 .info{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
 .link{background:none;border:0;padding:0;min-height:36px;font-size:14px;color:var(--accent);text-decoration:underline}
 .tools{display:flex;gap:6px}
+[aria-label="Set style"] button{min-width:0;font-size:14px;padding-left:2px;padding-right:2px}
 #mainTabs,#wSub,.subtabs{display:none!important}
 header{position:relative}
 #menuBtn{display:flex;width:100%;align-items:center;gap:10px;text-align:left;font-size:17px;margin-top:8px}
@@ -240,6 +242,7 @@ header #menuBtn{margin-top:6px;min-height:44px}
 #title,h2{font-size:21px;margin-top:4px}
 header #menu{left:16px;right:16px}
 .goals strong{font:700 22px/1.2 var(--cond)}
+.fgroup{margin:14px 0 2px;font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--mute)}
 .cfood{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}.cfood span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:15px}.cfood small{display:block;font-size:12px;color:var(--mute)}.cfood button{min-width:44px}#cFind{margin-top:8px}
 </style>
 </head>
@@ -270,7 +273,7 @@ header #menu{left:16px;right:16px}
       <div class="row"><button id="yes2">Clear it</button><button id="no2">Keep mine</button></div></div>
   </details>
   <details id="maxBox"><summary>Training maxes</summary>
-    <p class="sub">Current is worked out from your logs. Change a start value to reset where that lift begins.</p>
+    <p class="sub">Workouts you’ve logged keep their weights. Current moves with your logs. Type any number in Current to set it from here on, or change Start to reset where the lift began.</p>
     <table><thead><tr><th>Lift</th><th>Start</th><th>Current</th></tr></thead><tbody id="maxes"></tbody></table>
   </details>
   <details id="levelBox"><summary>Strength levels</summary>
@@ -441,7 +444,7 @@ header #menu{left:16px;right:16px}
   <details data-k="g-max"><summary>How training maxes move</summary>
     <p>Every weight is a percent of that lift’s training max. Each logged workout sets the next one.</p>
     <table class="gt"><tr><th>What you logged</th><th>Max</th></tr><tr><td>All sets and reps at the planned weight or more, RPE 8 or lower or blank</td><td>Up 5 lb; 2.5 for overhead presses and maxes under 100</td></tr><tr><td>Same, RPE 9 or 10</td><td>Stays</td></tr><tr><td>Missed a set, a rep or the weight</td><td>Down the same step</td></tr><tr><td>No reps</td><td>Stays</td></tr></table>
-    <ul class="how"><li>Each training max goes up once a week at most</li><li>Heavy days and volume days keep separate maxes</li><li>The same lift on two days shares one max, apart from that heavy and volume split</li><li>Extra sets don’t raise the max</li><li>A blank weight repeats the set above, or the planned weight. A set with blank reps isn’t counted</li><li>The check button fills in the plan as done</li><li>Week 4 is a deload and changes nothing</li><li>Week 8 changes nothing for accessories or cardio. On a single-rep test, the heaviest weight you lift becomes the max</li><li>Changing a start value under Training maxes recalculates everything from there</li><li>After week 8, <b>File › Start next cycle</b> begins week 1 again from your current maxes</li></ul>
+    <ul class="how"><li>Each training max goes up once a week at most</li><li>Heavy days and volume days keep separate maxes</li><li>The same lift on two days shares one max, apart from that heavy and volume split</li><li>Extra sets don’t raise the max</li><li>If you remove a planned set and hit the rest, the max stays the same</li><li>A workout you’re still logging today doesn’t lower a max. Unfinished sets count against it from the next day</li><li>With Pyramid or Descending, each set has its own weight and reps. Hit all of them and the max goes up as usual</li><li>A blank weight repeats the set above, or the planned weight. A set with blank reps isn’t counted</li><li>The check button fills in the plan as done. Tap it again to undo</li><li>Week 4 is a deload and changes nothing</li><li>Week 8 changes nothing for accessories or cardio. On a single-rep test, the heaviest weight you lift becomes the max</li><li>Changing a start value under Training maxes recalculates everything from there</li><li>After week 8, <b>File › Start next cycle</b> begins week 1 again from your current maxes</li></ul>
     <p><b>RPE:</b> 10 is nothing left, 9 one rep left, 8 two, 7 three or more.</p>
     <p><b>Cardio level</b></p>
     <ul class="how"><li>Under the target minutes: down 1</li><li>On or over the target at RPE 8 or lower or blank: up 1</li><li>Otherwise it holds</li></ul>
@@ -452,6 +455,7 @@ header #menu{left:16px;right:16px}
   <details data-k="g-load"><summary>Light, Moderate, Heavy</summary>
     <p>Moderate is the plan. Light and Heavy are different styles at a similar effort, from the same training max.</p>
     <table class="gt"><tr><th>Style</th><th>Sets</th><th>Reps</th><th>Weight</th></tr><tr><td>Light</td><td>One fewer</td><td>About 50% more, to 20</td><td>Lighter</td></tr><tr><td>Heavy</td><td>One more</td><td>About 30% fewer</td><td>Heavier</td></tr></table>
+    <ul class="how"><li><b>Set style</b> is under Change on each exercise: Straight, Pyramid or Descending</li><li>Both use that week’s percent and reps. The top set is 5% of training max heavier for one rep fewer, and each step down is 5% lighter for one rep more</li><li>Pyramid goes light to heavy, Descending heavy to light. In weeks above 85% the top set stays at the planned percent</li></ul>
     <ul class="how"><li>Single-rep tests stay as they are</li><li>Cardio: Light is 1 level lower, Heavy 2 higher</li></ul>
   </details>
   <details data-k="g-levels"><summary>Strength levels</summary>
@@ -505,11 +509,28 @@ function plan(slot,w,entry,max){
   const base=scheme(slot,name,load,w);
   if(lift.type==='cardio')return {name,load,lift,base,cardio:true,minutes:parseFloat(base),level:Math.max(1,max+(load==='Light'?-1:load==='Heavy'?2:0))};
   const p=parse(base);
-  return {name,load,lift,base,sets:p.sets,reps:p.reps,pct:p.pct,weight:mround(max*p.pct,lift.step),bw:BW.includes(name)};
+  const out={name,load,lift,base,sets:p.sets,reps:p.reps,pct:p.pct,weight:mround(max*p.pct,lift.step),bw:BW.includes(name),style:'Straight'};
+  out.fill=out.weight;
+  if(entry&&STYLES.includes(entry.style)&&entry.style!=='Straight'&&p.sets>1){
+    const t=shape(entry.style,entry.count>0&&entry.count<p.sets?entry.count:p.sets,p.reps,p.pct,max,lift.step),top=t.reduce((a,b)=>b.pct>a.pct?b:a);
+    Object.assign(out,{style:entry.style,targets:t,fill:t,weight:top.w,reps:top.r});}
+  return out;
 }
 const num=v=>{if(v===undefined||v===null||String(v).trim()==='')return null;const n=Number(v);return Number.isFinite(n)&&n>=0?n:null;};
 /* weights as they will be counted: a blank box takes the set above it, else the planned weight */
-function filled(sets,planned){let last=planned;return (sets||[]).map(s=>{const t=num(s.w);if(t!==null)last=t;return {w:last,r:num(s.r)};});}
+function filled(sets,planned){let last=planned;return (sets||[]).map((s,i)=>{const t=num(s.w);
+  if(Array.isArray(planned))return {w:t??targetAt(planned,i).w,r:num(s.r),i};
+  if(t!==null)last=t;return {w:last,r:num(s.r),i};});}
+const targetAt=(list,i)=>list[Math.min(i,list.length-1)];
+/* set styles built on the week's own percent and reps: the top set is 5% heavier for one rep fewer,
+   and each step down is 5% lighter for one rep more. Above 85% the top stays at the planned percent. */
+const STYLES=['Straight','Pyramid','Descending'];
+function shape(style,sets,reps,pct,max,step){const bump=pct<=0.85?0.05:0,top=bump?Math.max(1,reps-1):reps;
+  const out=Array.from({length:sets},(_,i)=>{const d=Math.min(i,3);return {w:mround(max*(pct+bump-0.05*d),step),r:top+d,pct:pct+bump-0.05*d};});
+  return style==='Pyramid'?out.reverse():out;}
+const today=()=>new Date().toLocaleDateString('en-CA');
+/* true while today's exercise still has planned sets without reps */
+const unfinished=(p,e)=>!!e&&!p.cardio&&e.date===today()&&filled(e.sets,p.fill).filter(s=>s.r!==null).length<(e.count>0&&e.count<p.sets?e.count:p.sets);
 function advance(p,w,entry,pv){
   if(!entry)return pv;
   const rpe=num(entry.rpe);
@@ -523,12 +544,15 @@ function advance(p,w,entry,pv){
     if(min<p.minutes)return Math.max(1,bs-1);
     return ev>=9?bs:bs+1;
   }
-  const done=filled(entry.sets,p.weight).filter(s=>s.r!==null);
+  const done=filled(entry.sets,p.fill).filter(s=>s.r!==null);
   const max=p.lift.type==='max';
   if(!done.length||w===4||(!max&&w===8))return pv;
   if(w===8&&p.reps===1){const top=Math.max(0,...done.filter(s=>s.r>=1).map(s=>s.w));return top>0?mround(top,p.lift.step):pv;}
-  const hit=done.filter(s=>s.w>=p.weight&&s.r>=p.reps).length;
+  if(unfinished(p,entry))return pv;
+  const hit=p.targets?done.filter(s=>{const t=p.targets[s.i];return t&&s.w>=t.w&&s.r>=t.r;}).length:done.filter(s=>s.w>=p.weight&&s.r>=p.reps).length;
   /* small lifts move in 2.5 lb steps */
+  const cut=entry.count>0&&entry.count<p.sets;
+  if(cut&&hit>=entry.count)return pv;
   if(hit>=p.sets)return (rpe===null?8:rpe)<=8?pv+(pv<100?Math.min(2.5,p.lift.step):p.lift.step):pv;
   return Math.max(0,pv-(pv<=100?Math.min(2.5,p.lift.step):p.lift.step));
 }
@@ -556,10 +580,12 @@ function run(log,starts,days=DATA.days){
     const name=e&&e.lift&&slot.opts.includes(e.lift)?e.lift:slot.opts[0];
     const id=idOf(name,slot);
     before[k]=state[id];
-    plans[k]=plan(slot,w,e,state[id]);
+    /* a logged workout keeps the max it was done with */
+    plans[k]=plan(slot,w,e,has(e)&&Number.isFinite(e.max)?e.max:state[id]);
     let next=advance(plans[k],w,e,state[id]);
+    const fix=starts&&starts['fix:'+id];
     if(next>state[id]&&!(w===8&&plans[k].reps===1)){if(raised.has(id+'|'+w))next=state[id];else raised.add(id+'|'+w);}
-    state[id]=after[k]=next;
+    state[id]=after[k]=fix&&fix.after===k?fix.v:next;
   }
   return {plans,state,before,after};
 }
@@ -582,7 +608,13 @@ function lineChart(box,{series,ticks,note}){
   box.replaceChildren(svg,read);}
 const tiles=(box,list)=>box.replaceChildren(...list.map(([v,t])=>el('div',{class:'score'},[el('b',{text:v}),el('span',{text:t})])));
 let days=copy(DATA.days),view='workout',shown=null,openKey='',changing='';
-const dayName=d=>days[d-1].slice(0,2).map(x=>DATA.moves[x.m].mv).join(' + ')||'Empty session';
+const FOCUS={hvp:'Overhead Press',vvp:'Overhead Press',hbp:'Bench',vbp:'Bench',hsq:'Squat',vsq:'Squat',hh:'Deadlift',vh:'Deadlift'};
+const dayName=d=>{const list=days[d-1],groups=list.map(x=>DATA.moves[x.m].group).filter(g=>g!=='cardio'),cardio=list.length>groups.length;
+  if(!list.length)return 'Empty session';
+  if(!groups.length)return 'Cardio';
+  const low=g=>g==='legs'||g==='hinge',main=list.find(x=>DATA.moves[x.m].kind==='H')||list.find(x=>DATA.moves[x.m].kind==='V');
+  const lows=groups.filter(low).length,body=main?(low(DATA.moves[main.m].group)?'Lower Body':'Upper Body'):lows===groups.length?'Lower Body':lows?'Full Body':'Upper Body';
+  return body+(main?' · '+FOCUS[main.m]+' Focus':'')+(cardio?' + Cardio':'');};
 const KEY='iron-maniple-pending';
 let log={},starts={},week=1,day=1,db=null,loaded=false,picked=false,result=run({},{});
 /* pending: document id -> data not yet confirmed saved (null = delete) */
@@ -623,60 +655,77 @@ function nav(){
   $('days').replaceChildren(...days.map((_,i)=>i+1).map(d=>{const b=el('button',{text:'Day '+d,'aria-pressed':d===day});b.onclick=()=>{day=d;picked=true;render()};return b;}));
 }
 const entryOf=k=>log[k]||(log[k]={});
-function commit(k){const id=+k.split('-s')[1],x=days.flat().find(x=>x.id===id),p=result.plans[k];
-  if(x){Object.assign(log[k],{m:x.m,day:days.findIndex(l=>l.includes(x))+1});if(!log[k].lift&&p)log[k].lift=p.name;}if(has(log[k])&&!log[k].date)log[k].date=new Date().toLocaleDateString('en-CA');save(k,JSON.parse(JSON.stringify(log[k])));result=run(log,starts,days);refresh();}
+function freeze(skip){for(const k in log){const e=log[k];if(k===skip||!has(e)||Number.isFinite(e.max)||!Number.isFinite(result.before[k]))continue;
+    e.max=result.before[k];save(k,JSON.parse(JSON.stringify(e)));}}
+function commit(k){freeze(k);const id=+k.split('-s')[1],x=days.flat().find(x=>x.id===id),p=result.plans[k];
+  if(x){Object.assign(log[k],{m:x.m,day:days.findIndex(l=>l.includes(x))+1});if(!log[k].lift&&p)log[k].lift=p.name;}if(has(log[k])&&!log[k].date)log[k].date=new Date().toLocaleDateString('en-CA');result=run(log,starts,days);
+  const e=log[k];if(!has(e))delete e.max;else if(!Number.isFinite(e.max)&&Number.isFinite(result.before[k])){e.max=result.before[k];result=run(log,starts,days);}
+  save(k,JSON.parse(JSON.stringify(e)));refresh();}
 function planText(p){
   if(p.cardio)return [p.minutes+' min · level '+p.level,''];
+  if(p.targets){const w=p.targets.map(t=>t.w),q=p.targets.map(t=>Math.round(t.pct*1000)/10),span=a=>{const lo=Math.min(...a),hi=Math.max(...a);return lo===hi?''+lo:lo+'–'+hi;};
+    return [p.targets.length+' × '+p.targets.map(t=>t.r).join('/')+' · '+(p.bw?'BW + ':'')+span(w)+' lb',span(q)+'% of training max'];}
   const lb=p.bw?'BW + '+p.weight+' lb':p.weight+' lb';
   return [p.sets+' × '+p.reps+' · '+lb,Math.round(p.pct*1000)/10+'% of training max'];
 }
 /* what was done the last time this exercise came up */
 function lastTime(key,slot,name){let found='';for(let w=1;w<=week;w++)for(let d=1;d<=dayCount(log,days);d++)for(const s of slotsFor(log,days,w,d)){
     const k='w'+w+'-s'+s.row;if(k===key)return found;const e=log[k],p=result.plans[k];if(!p||!has(e)||idOf(p.name,s)!==idOf(name,slot))continue;
-    const what=p.cardio?(e.min??'')+' min, level '+(e.level||p.level):filled(e.sets,p.weight).filter(x=>x.r!==null).map(x=>x.w+' × '+x.r).join(', ');
+    const what=p.cardio?(e.min??'')+' min, level '+(e.level||p.level):filled(e.sets,p.fill).filter(x=>x.r!==null).map(x=>x.w+' × '+x.r).join(', ');
     found='Last time, week '+w+': '+what;}
   return found;}
 function card(slot){
   const k='w'+week+'-s'+slot.row,p=result.plans[k],e=log[k]||{};
   const c=el('section',{class:'card',style:'--c:var(--'+slot.group+')','data-k':k});
-  const head=el('button',{class:'head','aria-expanded':openKey===k},[el('span',{class:'txt'},[el('span',{class:'mv',text:slot.mv}),el('span',{class:'name',text:p.name}),el('span',{class:'tgt'})])]);
-  const check=el('button',{class:'check',text:'✓','aria-label':'Did '+p.name+' as planned','aria-pressed':has(e),title:'Did as planned'});
+  const head=el('button',{class:'head','aria-expanded':openKey===k},[el('span',{class:'txt'},[el('span',{class:'mv',text:slot.kind==='H'?'Heavy':slot.kind==='V'?'Volume':''}),el('span',{class:'name',text:p.name}),el('span',{class:'tgt'})])]);
+  const check=el('button',{class:'check',text:'✓','aria-label':'Did '+p.name+' as planned','aria-pressed':has(e),title:'Did as planned. Tap again to undo'});
   const body=el('div',{class:'body'});body.hidden=openKey!==k;
   head.onclick=()=>{openKey=openKey===k?'':k;changing='';render();const n=document.querySelector('[data-k="'+k+'"]');if(n)n.scrollIntoView({block:'nearest'});};
   c.append(el('div',{class:'top'},[head,check]),body);
   const [a,b]=planText(p);
   const prior=lastTime(k,slot,p.name);
+  const fillPlan=(x,q)=>{if(q.cardio){if(!String(x.min??'').trim())x.min=String(q.minutes);if(!String(x.level??'').trim())x.level=String(q.level);}
+    else{const want=x.count||q.sets;x.sets=x.sets||[];while(x.sets.length<want)x.sets.push({w:'',r:''});const f=filled(x.sets,q.fill);
+      x.sets.forEach((t,i)=>{if(i<want&&num(t.r)===null){t.r=String(q.targets?targetAt(q.targets,i).r:q.reps);t.w=String(f[i].w);}});}};
+  const replan=change=>{const x=entryOf(k),redo=x.auto&&has(x);change(x);delete x.was;if(redo){x.sets=[];x.min='';x.level='';}commit(k);
+    if(redo){fillPlan(x,result.plans[k]);commit(k);}render();};
   const sel=el('select',{id:k+'-lift','aria-label':slot.mv+' exercise'},slot.opts.map(o=>el('option',{text:o,value:o})));
-  sel.value=p.name;sel.onchange=()=>{entryOf(k).lift=sel.value;commit(k);render();};
+  sel.value=p.name;sel.onchange=()=>replan(x=>{x.lift=sel.value;delete x.count;delete x.max;});
   const loads=el('div',{class:'row',role:'group','aria-label':'Loading style'},['Light','Moderate','Heavy'].map(n=>{
-    const b=el('button',{text:n,'aria-pressed':(p.load||'Moderate')===n});b.onclick=()=>{entryOf(k).load=n;commit(k);render();};return b;}));
-  const chg=el('button',{class:'link','aria-expanded':changing===k,'aria-label':'Change lift or load',text:(p.load||'Moderate')+' · Change'});
+    const b=el('button',{text:n,'aria-pressed':(p.load||'Moderate')===n});b.onclick=()=>replan(x=>{x.load=n;delete x.count;});return b;}));
+  const chg=el('button',{class:'link','aria-expanded':changing===k,'aria-label':'Change lift or load',text:(p.load||'Moderate')+(p.targets?' · '+p.style:'')+' · Change'});
   chg.onclick=()=>{changing=changing===k?'':k;render();};
-  const panel=el('div',{},[sel,loads]);panel.hidden=changing!==k;
+  const styles=p.cardio?'':el('div',{class:'row',role:'group','aria-label':'Set style'},STYLES.map(n=>{
+    const b=el('button',{text:n,'aria-pressed':p.style===n});b.onclick=()=>replan(x=>{x.style=n;});return b;}));
+  const panel=el('div',{},[sel,loads,styles]);panel.hidden=changing!==k;
   body.append(el('div',{class:'info'},[el('span',{class:'sub pct',text:b}),chg]),panel);
   if(prior)body.append(el('div',{class:'sub last',text:prior}));
+  /* checking fills the plan; unchecking sets the numbers aside so checking again brings them back */
   check.onclick=()=>{const x=entryOf(k),q=result.plans[k];
-    if(q.cardio){if(!String(x.min??'').trim())x.min=String(q.minutes);if(!String(x.level??'').trim())x.level=String(q.level);}
-    else{x.sets=x.sets||[];while(x.sets.length<q.sets)x.sets.push({w:'',r:''});const f=filled(x.sets,q.weight);
-      x.sets.forEach((t,i)=>{if(i<q.sets&&num(t.r)===null){t.r=String(q.reps);t.w=String(f[i].w);}});}
+    if(has(x)){x.was={sets:copy(x.sets||[]),min:x.min??'',level:x.level??'',date:x.date||'',max:x.max};
+      if(x.sets)x.sets=x.sets.map(()=>({w:'',r:''}));x.min='';x.level='';delete x.date;}
+    else if(x.was){const o=x.was;x.sets=o.sets;x.min=o.min;x.level=o.level;if(o.date)x.date=o.date;if(Number.isFinite(o.max))x.max=o.max;delete x.was;}
+    else{fillPlan(x,q);x.auto=true;}
     commit(k);render();};
-  const input=(id,label,value,ph,on)=>{const i=el('input',{id,'aria-label':label,placeholder:ph,inputmode:'decimal',autocomplete:'off'});i.value=value??'';i.oninput=()=>{on(i.value.replace(',','.'));commit(k);};return i;};
+  const input=(id,label,value,ph,on)=>{const i=el('input',{id,'aria-label':label,placeholder:ph,inputmode:'decimal',autocomplete:'off'});i.value=value??'';i.oninput=()=>{delete entryOf(k).was;delete entryOf(k).auto;on(i.value.replace(',','.'));commit(k);};return i;};
   if(p.cardio){
     body.append(el('div',{class:'lab',text:'Minutes done and level used'}),el('div',{class:'row'},[
       input(k+'-min','Minutes',e.min,'minutes',v=>entryOf(k).min=v),
       input(k+'-level','Level',e.level,'level '+p.level,v=>entryOf(k).level=v)]));
   }else{
     body.append(el('div',{class:'set'},[el('span',{text:''}),el('span',{text:p.bw?'Added lb':'Weight (lb)'}),el('span',{text:'Reps'})]));
-    const n=Math.max(p.sets,(e.sets||[]).length);
+    const n=e.count||Math.max(p.sets,(e.sets||[]).length);
     const setAt=i=>{const x=entryOf(k);x.sets=x.sets||[];while(x.sets.length<=i)x.sets.push({w:'',r:''});return x.sets[i];};
     for(let i=0;i<n;i++){
       const s=(e.sets||[])[i]||{};
       body.append(el('div',{class:'set'},[el('span',{text:'Set '+(i+1)}),
-        input(k+'-w'+i,'Set '+(i+1)+' weight',s.w,'',v=>setAt(i).w=v),
-        input(k+'-r'+i,'Set '+(i+1)+' reps',s.r,String(p.reps),v=>setAt(i).r=v)]));
+        input(k+'-w'+i,'Set '+(i+1)+' weight',s.w,p.targets?String(targetAt(p.targets,i).w):'',v=>setAt(i).w=v),
+        input(k+'-r'+i,'Set '+(i+1)+' reps',s.r,String(p.targets?targetAt(p.targets,i).r:p.reps),v=>setAt(i).r=v)]));
     }
-    const add=el('button',{class:'small',text:'+ Set'});add.onclick=()=>{setAt(n);commit(k);render();};
-    body.append(el('div',{class:'tools'},[add]));
+    const resize=m=>{const x=entryOf(k);delete x.was;x.count=m;if(x.sets&&x.sets.length>m)x.sets.length=m;else setAt(m-1);commit(k);render();};
+    const add=el('button',{class:'small',text:'+ Set'});add.onclick=()=>resize(n+1);
+    const less=el('button',{class:'small',text:'− Set','aria-label':'Remove the last set'});less.onclick=()=>resize(n-1);less.disabled=n<=1;
+    body.append(el('div',{class:'tools'},[less,add]));
   }
   body.append(el('div',{class:'rpe'},[el('span',{class:'sub',text:'RPE'}),...[['≤7',7],['8',8],['9',9],['10',10]].map(([t,v])=>{
     const on=String(e.rpe??'')===String(v);
@@ -696,26 +745,33 @@ function refresh(){ticker();
     const k=c.dataset.k,p=result.plans[k];
     const [a,b]=planText(p);c.querySelector('.pct').textContent=b;
     c.querySelector('.tgt').textContent=a;const done=has(log[k]);c.querySelector('.check').setAttribute('aria-pressed',done);c.classList.toggle('done',done);
-    if(!p.cardio){let last=p.weight;for(let i=0;$(k+'-w'+i);i++){const f=$(k+'-w'+i);const t=num(f.value);f.placeholder=String(last);if(t!==null)last=t;}}
+    if(!p.cardio){let last=p.weight;for(let i=0;$(k+'-w'+i);i++){const f=$(k+'-w'+i);const t=num(f.value);f.placeholder=String(p.targets?targetAt(p.targets,i).w:last);if(t!==null)last=t;}}
     const start=result.before[k],after=advance(p,week,log[k],start);
     const unit=p.cardio?'level ':'';
-    c.querySelector('.result').textContent=has(log[k])?(after===start?'Stays at '+unit+start:(after>start?'Goes up to ':'Goes down to ')+unit+after)+(p.cardio?'':' lb training max'):'';
+    c.querySelector('.result').textContent=has(log[k])&&unfinished(p,log[k])&&after===start?'Log every set to update the training max':has(log[k])?(after===start?'Stays at '+unit+start:(after>start?'Goes up to ':'Goes down to ')+unit+after)+(p.cardio?'':' lb training max'):'';
   }
   maxTable();
 }
 /* lifts in the program, or picked for any week, come first */
 let otherMaxes=false;
+/* a typed current max takes over after the last workout already logged for that lift; earlier results stand */
+function setCurrent(id,v){freeze();let last='';for(let w=1;w<=8;w++)for(let d=1;d<=dayCount(log,days);d++)for(const s of slotsFor(log,days,w,d)){
+    const k='w'+w+'-s'+s.row,p=result.plans[k];if(p&&has(log[k])&&idOf(p.name,s)===id)last=k;}
+  if(last)starts['fix:'+id]={after:last,v};else{delete starts['fix:'+id];starts[id]=v;}
+  save('starts',JSON.parse(JSON.stringify(starts)));result=run(log,starts,days);render();}
 function inProgram(){const out=new Set();
   for(const x of days.flat()){const slot=makeSlot(x,1);out.add(idOf(slot.opts[0],slot));}
   for(const e of Object.values(log)){const m=DATA.moves[e.m];if(e.lift&&m)out.add(idOf(e.lift,{kind:m.kind}));}
   return out;}
 function maxTable(){
   if($('maxes').contains(document.activeElement)&&document.activeElement.tagName==='INPUT'){
-    for(const td of $('maxes').querySelectorAll('[data-cur]'))td.textContent=result.state[td.dataset.cur];return;}
+    for(const c of $('maxes').querySelectorAll('[data-cur]'))if(c!==document.activeElement)c.value=result.state[c.dataset.cur];$('maxes').dispatchEvent(new Event('sync'));return;}
   const used=inProgram(),rows=Object.keys(DATA.lifts).map((id,n)=>{
     const i=el('input',{id:'start'+n,'aria-label':id+' start',inputmode:'decimal'});i.value=starts[id]??DATA.lifts[id].start;
-    i.onchange=()=>{const v=num(i.value);if(v===null)delete starts[id];else starts[id]=v;save('starts',{...starts});result=run(log,starts,days);render();};
-    return el('tr',{},[el('td',{text:id}),el('td',{},[i]),el('td',{text:result.state[id],'data-cur':id})]);
+    i.onchange=()=>{const v=num(i.value);freeze();delete starts['fix:'+id];if(v===null)delete starts[id];else starts[id]=v;save('starts',{...starts});result=run(log,starts,days);render();};
+    const c=el('input',{id:'cur'+n,'aria-label':id+' current',inputmode:'decimal','data-cur':id});c.value=result.state[id];
+    c.onchange=()=>{const v=num(c.value);if(v===null){c.value=result.state[id];return;}setCurrent(id,v);};
+    return el('tr',{},[el('td',{text:id}),el('td',{},[i]),el('td',{},[c])]);
   });
   const mine=rows.filter(r=>used.has(r.cells[0].textContent)),rest=rows.filter(r=>!used.has(r.cells[0].textContent));
   rest.forEach(r=>r.hidden=!otherMaxes);
@@ -743,8 +799,8 @@ const moveList=Object.keys(DATA.moves).map(k=>[k,DATA.moves[k].mv]);
 const openDays=new Set([0]);let openMove=0;
 function structure(){
   $('editor').replaceChildren(...days.map((list,d)=>{
-    const names=list.length?dayName(d+1):'No movements yet';
-    const box=el('details',{class:'sess'},[el('summary',{},[el('span',{class:'dnum',text:'Day '+(d+1)}),el('span',{class:'dsub',text:names+' · '+list.length+(list.length===1?' movement':' movements')})])]);
+    const names=list.length?dayName(d+1):'No exercises yet';
+    const box=el('details',{class:'sess'},[el('summary',{},[el('span',{class:'dnum',text:'Day '+(d+1)}),el('span',{class:'dsub',text:names+' · '+list.length+(list.length===1?' exercise':' exercises')})])]);
     box.open=openDays.has(d);box.ontoggle=()=>{box.open?openDays.add(d):openDays.delete(d);};
     list.forEach((x,i)=>{
       const m=DATA.moves[x.m],tag='d'+d+'i'+i,isOpen=openMove===x.id;
@@ -753,13 +809,13 @@ function structure(){
       const head=el('button',{class:'mname2','aria-expanded':isOpen},[el('b',{text:m.opts.includes(x.def)?x.def:m.opts[0]}),el('span',{text:m.mv})]);
       head.onclick=()=>{openMove=isOpen?0:x.id;structure();};
       const panel=el('div',{class:'mpanel'},[
-        el('label',{},['Movement',choose(tag+'m','Movement',moveList,x.m,v=>{list[i]=fresh(v);openMove=list[i].id;saveStructure();})]),
+        el('label',{},['Slot',choose(tag+'m','Slot',moveList,x.m,v=>{list[i]=fresh(v);openMove=list[i].id;saveStructure();})]),
         el('label',{},['Usual lift',choose(tag+'x','Usual exercise',m.opts.map(o=>[o,o]),x.def,v=>{x.def=v;saveStructure();})]),
-        btn('Remove movement','Remove',false,()=>list.splice(i,1),'small')]);
+        btn('Remove exercise','Remove',false,()=>list.splice(i,1),'small')]);
       panel.hidden=!isOpen;
       box.append(el('div',{class:'mrow',style:'--c:var(--'+m.group+')'},[head,btn('↑','Move up',i===0,()=>swap(i-1),'arrow'),btn('↓','Move down',i===list.length-1,()=>swap(i+1),'arrow'),panel]));
     });
-    const add=choose('add'+d,'Add a movement to day '+(d+1),[['','+ Add a movement'],...moveList],'',v=>{if(v){list.push(fresh(v));openMove=list[list.length-1].id;saveStructure();}});add.className='addmove';
+    const add=choose('add'+d,'Add an exercise to day '+(d+1),[['','+ Add an exercise'],...moveList],'',v=>{if(v){list.push(fresh(v));openMove=list[list.length-1].id;saveStructure();}});add.className='addmove';
     const drop=el('button',{class:'small drop',text:'Remove day','aria-label':'Remove day '+(d+1)});drop.disabled=days.length===1;
     drop.onclick=()=>{if(list.length&&drop.textContent==='Remove day'){drop.textContent='Tap again to remove day '+(d+1);return;}days.splice(d,1);openDays.delete(d);saveStructure();};
     box.append(add,drop);
@@ -873,11 +929,11 @@ function setCal(m,name,reps,weight){const g=(DATA.moves[m]||{}).group,big=g==='l
 const cardioCal=mins=>mins*0.11*n(cfg.lb)*0.45359;
 // workouts are named by program week and day: W1-D2
 function planCost(w,d){let cal=0;for(const x of window.programDays()[d-1]||[]){const p=result.plans['w'+w+'-s'+x.id];if(!p)continue;
-    cal+=p.cardio?cardioCal(p.minutes):p.sets*setCal(x.m,p.name,p.reps,p.weight);}return Math.round(cal);}
+    cal+=p.cardio?cardioCal(p.minutes):(p.targets||Array(p.sets).fill({r:p.reps,w:p.weight})).reduce((a,t)=>a+setCal(x.m,p.name,t.r,t.w),0);}return Math.round(cal);}
 // entries that pass the test; a blank weight repeats the set above, or the planned weight
 function logged(test){let cal=0;const found=new Set();for(const [k,e] of Object.entries(log)){if(!e||!has(e))continue;const w=+k.slice(1,k.indexOf('-'));if(!test(e,w))continue;found.add('W'+w+'-D'+e.day);
     const p=result.plans[k]||{};
-    if(n(e.min))cal+=cardioCal(n(e.min));else for(const t of filled(e.sets,p.weight||0))if(t.r)cal+=setCal(e.m,e.lift||p.name,t.r,n(t.w));}
+    if(n(e.min))cal+=cardioCal(n(e.min));else for(const t of filled(e.sets,p.fill||0))if(t.r)cal+=setCal(e.m,e.lift||p.name,t.r,n(t.w));}
   return {cal:Math.round(cal),names:[...found].sort()};}
 const workout=(w,d)=>{const l=logged((e,x)=>x===w&&e.day===d);return l.names.length?{cal:l.cal,real:true}:{cal:planCost(w,d),real:false};};
 function burn(d){const m=meta[d]||{},lb=n(cfg.lb),pick=/^w(\d)d(\d)$/.exec(m.train||'');let train=0,label='rest day';
@@ -896,8 +952,8 @@ function dayBurn(){return asOf(cur,dayBurnNow);}
 function dayBurnNow(){const b=burn(cur),bmr=10*n(cfg.lb)*0.45359+6.25*(n(cfg.ft)*12+n(cfg.in))*2.54-5*n(cfg.age)+(cfg.sex==='f'?-161:5);return Math.round((bmr*1.2+b.steps+b.train)/10)*10;}
 function target(auto,k){return asOf(cur,()=>targetNow(auto,k));}
 function targetNow(auto,k=goalKey()){const lb=n(cfg.lb),h=n(cfg.ft)*12+n(cfg.in),age=n(cfg.age),G=GOALS[k];
-  const own=[cfg.gk,cfg.gp,cfg.gc,cfg.gf].map(v=>auto||String(v).trim()===''?null:Math.round(n(v)));
-  if(!lb||!h||!age)return own.some(v=>v!==null)?own:null;
+  const own=[cfg.gk,cfg.gp,cfg.gc,cfg.gf].map(v=>auto||String(v).trim()===''?null:Math.max(0,Math.round(n(v))));
+  if(!(lb>=60&&lb<=600&&h>=48&&h<=96&&age>=13&&age<=100))return own.some(v=>v!==null)?own:null;
   const bmr=10*lb*0.45359+6.25*h*2.54-5*age+(cfg.sex==='f'?-161:5);
   const b=burn(cur);const cal=own[0]??Math.round(Math.max(floorCal(),bmr*1.2+b.steps+b.train+paceFor(k)*500+(k===goalKey()?n(cfg.adj):0))/10)*10;
   const kg=lb*0.45359237,fat=Math.min(60,Math.max(5,1.2*703*lb/(h*h)+0.23*age-(cfg.sex==='f'?0:10.8)-5.4))/100;
@@ -915,7 +971,7 @@ function drawGoals(){$('fGoals').replaceChildren(...Object.entries(GOALS).map(([
     if(gw&&lb&&pace&&!reached(k))notes.push('About '+Math.ceil((gw-lb)*G.sign/pace)+' weeks to '+gw+' lb.');}
   $('fWhy').textContent=notes.join(' ');}
 function totals(){const t=[0,0,0,0];for(const x of days[cur]||[])x.m.forEach((v,i)=>t[i]+=v*x.g/100);return t;}
-function drawBurn(){const t=target(true),lb=n(cfg.lb),ready_=lb&&n(cfg.ft)&&n(cfg.age);
+function drawBurn(){const t=target(true),lb=n(cfg.lb),ready_=!!t;
   let rows=[],note='Enter weight, height and age under Profile.';
   if(ready_){const b=burn(cur),rest=Math.round(10*lb*0.45359+6.25*(n(cfg.ft)*12+n(cfg.in))*2.54-5*n(cfg.age)+(cfg.sex==='f'?-161:5)),total=dayBurn(),steps=Math.round(b.steps),train=Math.round(b.train),aim=target(false)[0];
     rows=[['Resting burn',rest],['Daily movement',total-rest-steps-train],['Steps',steps],['Training',train],['Total burned',total],['Goal adjustment',aim-total],['Calorie target',aim]];
@@ -944,7 +1000,12 @@ function drawList(){const count=(days[cur]||[]).length;$('fCount').textContent='
   inp.oninput=()=>{x.g=n(inp.value);drawTotals();saveDay();};
   const del=document.createElement('button');del.textContent='✕';del.setAttribute('aria-label','Remove '+x.n);del.onclick=()=>{days[cur].splice(i,1);saveDay();draw();};
   const u=document.createElement('span');u.textContent='g';r.append(name,inp,u,del);return r;}));}
-function options(){for(const id of ['fSel','mSel']){const v=$(id).value;$(id).replaceChildren(...Object.keys(all()).map(k=>new Option(k,k)));if(v)$(id).value=v;}}
+/* [group name, foods in it], sorted by name; a food joins the macro it has the most grams of */
+function grouped(list,names){const out={Protein:[],Carbs:[],Fat:[],Other:[]};
+  for(const k of [...names].sort((a,b)=>a.localeCompare(b))){const [,p,c,f]=list[k],top=Math.max(p,c,f);out[!top?'Other':p===top?'Protein':c===top?'Carbs':'Fat'].push(k);}
+  return Object.entries(out).filter(x=>x[1].length);}
+function options(){const list=all(),groups=grouped(list,Object.keys(list));for(const id of ['fSel','mSel']){const v=$(id).value;
+  $(id).replaceChildren(...groups.map(([g,names])=>{const o=document.createElement('optgroup');o.label=g;o.append(...names.map(k=>new Option(k,k)));return o;}));if(v in list)$(id).value=v;}}
 function trend(){const w=Object.entries(cfg.weighs).sort().slice(-28);$('fApply').hidden=true;
   if(!w.length){$('fTrend').textContent='Weigh in a few mornings a week. After two weeks this checks your pace.';return;}
   const x=w.map(e=>(Date.parse(e[0])-Date.parse(w[0][0]))/864e5),y=w.map(e=>e[1]),mx=x.reduce((a,b)=>a+b)/x.length,my=y.reduce((a,b)=>a+b)/y.length;
@@ -1027,15 +1088,15 @@ function foodForm(name){editFood=name;const v=name?all()[name].map(gramOf):['','
   $('cHead').textContent=name?'Edit '+name:'Add a food';}
 function dropFood(name){const c={...cfg.custom};delete c[name];cfg.custom=c;if(name in FOODS)cfg.gone=[...new Set([...(cfg.gone||[]),name])];}
 function foodsChanged(note){saveCfg();options();drawMeals();$('cNote').textContent=note;}
-function drawFoods(){const q=$('cFind').value.trim().toLowerCase(),list=all(),names=Object.keys(list).filter(k=>k.toLowerCase().includes(q)).sort((a,b)=>a.localeCompare(b));
-  $('cList').replaceChildren(...names.map(name=>{const r=document.createElement('div');r.className='cfood';
+function drawFoods(){const q=$('cFind').value.trim().toLowerCase(),list=all(),names=Object.keys(list).filter(k=>k.toLowerCase().includes(q));
+  $('cList').replaceChildren(...grouped(list,names).flatMap(([group,items])=>{const h=document.createElement('h4');h.className='fgroup';h.textContent=group+' · '+items.length;return [h,...items.map(name=>{const r=document.createElement('div');r.className='cfood';
     const t=document.createElement('span');t.textContent=name;const m=document.createElement('small');m.textContent=perGram(list[name]);t.append(m);
     const e=document.createElement('button');e.textContent='Edit';e.setAttribute('aria-label','Edit '+name);
     e.onclick=()=>{foodForm(name);$('cNote').textContent='';$('cBox').open=true;$('cBox').scrollIntoView();};
     const d=document.createElement('button');d.textContent='✕';d.setAttribute('aria-label','Delete food '+name);
     d.onclick=()=>{const used=usedIn(name);if(used.length){$('cNote').textContent=name+' is in '+used.join(' and ')+'. Remove or edit that meal first.';$('cNote').scrollIntoView({block:'nearest'});return;}
       dropFood(name);draft=draft.filter(x=>x[0]!==name);if(editFood===name)foodForm(null);foodsChanged(name+' removed. Days you already logged keep it.');};
-    r.append(t,e,d);return r;}));
+    r.append(t,e,d);return r;})];}));
   if(!names.length){const p=document.createElement('p');p.className='sub';p.textContent='No foods match.';$('cList').append(p);}
   const gone=(cfg.gone||[]).filter(k=>k in FOODS).length;$('cBack').hidden=!gone;$('cBack').textContent='Restore '+gone+' removed built-in food'+(gone>1?'s':'');}
 $('cFind').oninput=drawFoods;
@@ -1058,13 +1119,14 @@ $('mClear').onclick=resetDraft;
 $('mSave').onclick=()=>{const name=$('m_n').value.trim();if(!name){$('m_n').focus();return;}if(!draft.length){$('mG').focus();return;}
   const c={...meals()};if(editing&&editing!==name)delete c[editing];c[name]=draft.map(x=>[...x]);cfg.meals=c;saveCfg();resetDraft();drawMeals();};
 for(const k of ['lb','sex','ft','in','age','gk','gp','gc','gf'])$('s_'+k).oninput=e=>{cfg[k]=e.target.value;drawTotals();trend();saveCfg();};
-$('fWadd').onclick=()=>{const w=n($('fW').value);if(w<=0)return;cfg.weighs[day(new Date())]=w;cfg.lb=String(w);$('fW').value='';saveCfg();fields();draw();};
+$('fWadd').onclick=()=>{const w=n($('fW').value);if(!(w>=60&&w<=600)){$('fTrend').textContent='Enter a weight from 60 to 600 lb.';return;}cfg.weighs[day(new Date())]=w;cfg.lb=String(w);$('fW').value='';saveCfg();fields();draw();};
 $('s_pace').oninput=e=>{cfg[goalKey()]=e.target.value;cfg.adj='0';drawTotals();trend();saveCfg();};
 $('s_goalw').oninput=e=>{cfg.goalw=e.target.value;drawTotals();saveCfg();};
 $('fAuto').onclick=()=>{cfg.gk=cfg.gp=cfg.gc=cfg.gf='';cfg.adj='0';saveCfg();fields();draw();};
 $('cAdd').onclick=()=>{const name=$('c_n').value.trim();if(!name){$('c_n').focus();return;}const [p,c,f]=['c_p','c_c','c_f'].map(i=>n($(i).value));
   const old=editFood,size=n($('c_g').value);if(size<=0){$('c_g').focus();return;}
   const val=[n($('c_k').value)||p*4+c*4+f*9,p,c,f].map(x=>+(x*100/size).toFixed(2));
+  if([p,c,f,n($('c_k').value)].some(v=>v<0)||p+c+f>size*1.01){$('cNote').textContent='Check the numbers: none can be below zero, and protein, carbs and fat can’t weigh more than the food.';return;}
   if(name!==old&&name in all()){$('cNote').textContent=name+' is already in the list. Edit that one instead.';return;}
   if(old&&old!==name){if(usedIn(old).length){const m={};for(const [k,v] of Object.entries(meals()))m[k]=v.map(x=>x[0]===old?[name,x[1]]:x);cfg.meals=m;}
     draft=draft.map(x=>x[0]===old?[name,x[1]]:x);dropFood(old);}
@@ -1134,8 +1196,8 @@ function draw(){if(!$('levelBox').open)return;
   const s=(window.myStats&&window.myStats())||{},lb=parseFloat(s.lb)||0,f=s.sex==='f',ref=f?150:190,age=parseFloat(s.age)||0,af=ageFactor(age);
   $('levelNote').textContent=(lb?'For '+lb+' lb, '+(f?'female':'male')+(age?', age '+age:'')+'.':'Using '+ref+' lb. Enter your weight under Profile.')+' Compares your current training max with one-rep-max standards. ≈ means a rougher comparison.';
   const used=new Set([...window.programDays().flat().map(x=>x.def),...Object.values(log).map(e=>e.lift).filter(Boolean)]);
-  const maxes={};for(const tr of $('maxes').rows)if(tr.cells.length>2)maxes[tr.cells[0].textContent.trim()]=parseFloat(tr.cells[2].textContent);
-  const lifted={},reps={};for(const k in log){const p=result.plans[k];if(!p||p.cardio||!has(log[k]))continue;const done=filled(log[k].sets,p.weight).filter(t=>t.r>0);
+  const maxes={};for(const tr of $('maxes').rows)if(tr.cells.length>2)maxes[tr.cells[0].textContent.trim()]=parseFloat(tr.querySelector('[data-cur]').value);
+  const lifted={},reps={};for(const k in log){const p=result.plans[k];if(!p||p.cardio||!has(log[k]))continue;const done=filled(log[k].sets,p.fill).filter(t=>t.r>0);
     if(done.length){lifted[p.name]=true;reps[p.name]=Math.max(reps[p.name]||0,...done.map(t=>t.r));}}
   function card(name){const d=STD[name],base=d[f?1:0],nordic=name==='Nordic curl',added=name==='Pull-ups'||name==='Chin-ups';
     const bw=lb||ref,thr=base.map(v=>nordic?v:added?Math.round((v+ref)*bw/ref*af-bw):Math.round(v*bw/ref*af));
@@ -1152,6 +1214,7 @@ function draw(){if(!$('levelBox').open)return;
 $('levelBox').ontoggle=draw;
 $('tabW').addEventListener('click',draw);
 new MutationObserver(draw).observe($('maxes'),{childList:true,subtree:true});
+$('maxes').addEventListener('sync',draw);
 })();
 </script>
 <script>
@@ -1160,11 +1223,12 @@ let sum=false,sw=1;
 const loggedWeeks=()=>Object.keys(log).filter(k=>has(log[k])).map(k=>+k.slice(1,k.indexOf('-')));
 /* every logged exercise, in program order */
 function history(){const out=[];for(let w=1;w<=8;w++)for(let d=1;d<=dayCount(log,days);d++)for(const slot of slotsFor(log,days,w,d)){
-  const k='w'+w+'-s'+slot.row,e=log[k],p=result.plans[k];if(p&&has(e))out.push({w,d,slot,k,e,p,done:p.cardio?[]:filled(e.sets,p.weight).filter(s=>s.r>0)});}return out;}
+  const k='w'+w+'-s'+slot.row,e=log[k],p=result.plans[k];if(p&&has(e))out.push({w,d,slot,k,e,p,done:p.cardio?[]:filled(e.sets,p.fill).filter(s=>s.r>0)});}return out;}
 function rate(x){const {p,e,done}=x;
   if(p.cardio){const m=num(e.min)??0,lv=num(e.level)??p.level;return m<p.minutes?'Short':(m>p.minutes||lv>p.level)?'Exceeded':'Matched';}
-  const hit=done.filter(s=>s.w>=p.weight&&s.r>=p.reps);if(hit.length<p.sets)return 'Short';
-  return hit.length>p.sets||hit.some(s=>s.w>p.weight||s.r>p.reps)?'Exceeded':'Matched';}
+  const aim=x=>p.targets?targetAt(p.targets,x.i):{w:p.weight,r:p.reps};
+  const hit=done.filter(x=>x.w>=aim(x).w&&x.r>=aim(x).r);if(hit.length<p.sets)return 'Short';
+  return hit.length>p.sets||hit.some(x=>x.w>aim(x).w||x.r>aim(x).r)?'Exceeded':'Matched';}
 function stats(all,w){const list=all.filter(x=>x.w===w),sets=list.flatMap(x=>x.done),rpes=list.map(x=>num(x.e.rpe)).filter(v=>v!==null);
   return {sessions:new Set(list.map(x=>x.d)).size,sets:sets.length,planned:list.reduce((a,x)=>a+(x.p.cardio?0:x.p.sets),0),
     reps:sets.reduce((a,s)=>a+s.r,0),lb:sets.reduce((a,s)=>a+s.w*s.r,0),cardio:list.reduce((a,x)=>a+(x.p.cardio?num(x.e.min)??0:0),0),
